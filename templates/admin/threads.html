@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Discussions Forum - Admin Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>Discussions Forum</h1>
+    <p>{{ threads|length }} discussion(s)</p>
+</div>
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Créateur</th>
+                <th>Messages</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for thread in threads %}
+                <tr>
+                    <td>{{ thread.id }}</td>
+                    <td>{{ thread.title[:50] }}{% if thread.title|length > 50 %}...{% endif %}</td>
+                    <td><span class="badge">{{ thread.category }}</span></td>
+                    <td>{{ thread.creator_name }}</td>
+                    <td>{{ thread.message_count }}</td>
+                    <td>{{ relative_time(thread.created_at) if thread.created_at else 'N/A' }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{{ url_for('forum_thread', id=thread.id) }}" class="btn btn-sm btn-outline" target="_blank">Voir</a>
+                            <form action="{{ url_for('admin_thread_delete', id=thread.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Supprimer cette discussion ?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Gestion des Cours{% endblock %}
+{% block page_title %}Gérer les Cours{% endblock %}
+
+{% block content %}
+<div class="hierarchy-nav">
+    <span class="hierarchy-label active">Domaine</span>
+    <span class="hierarchy-arrow">→</span>
+    <span class="hierarchy-label active">Cours</span>
+</div>
+
+<div class="content-header" style="flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+    <div class="filter-group">
+        <label for="domain-filter">Domaine:</label>
+        <select id="domain-filter" class="form-select" onchange="filterByDomain()">
+            <option value="">-- Tous les domaines --</option>
+            {% for domain in domains %}
+            <option value="{{ domain.key }}" {% if selected_domain == domain.key %}selected{% endif %}>{{ domain.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div style="margin-left: auto; display: flex; gap: 0.5rem;">
+        <a href="{{ url_for('admin_course_category_new') }}" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Nouveau Domaine
+        </a>
+        <a href="{{ url_for('admin_course_subcategory_new') }}{% if selected_domain %}?domain={{ selected_domain }}{% endif %}" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Nouveau Cours
+        </a>
+    </div>
+</div>
+
+{% if not domains %}
+<div class="empty-state-box">
+    <p>Aucun domaine trouvé. Commencez par importer les données initiales.</p>
+    <form method="POST" action="{{ url_for('admin_course_topics_seed') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Importer données initiales
+        </button>
+    </form>
+</div>
+{% else %}
+
+<h3 style="margin: 1.5rem 0 1rem; color: var(--text-primary);">
+    {% if selected_domain %}
+        Cours dans "{{ selected_domain_name }}"
+    {% else %}
+        Tous les Cours
+    {% endif %}
+</h3>
+
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Domaine</th>
+                <th>Nom du Cours</th>
+                <th>Description</th>
+                <th>Sujets</th>
+                <th>Ordre</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td><span class="badge badge-domain">{{ course.category_name }}</span></td>
+                <td><strong>{{ course.name }}</strong></td>
+                <td>{{ course.description|truncate(60) if course.description else '-' }}</td>
+                <td>
+                    <a href="{{ url_for('admin_course_topics_list') }}?domain={{ course.category_key }}&course={{ course.key }}" class="topic-count">
+                        {{ topic_counts.get(course.key, 0) }} sujets
+                    </a>
+                </td>
+                <td>{{ course.order_num }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('admin_course_topics_list') }}?domain={{ course.category_key }}&course={{ course.key }}" class="btn btn-sm btn-info">Sujets</a>
+                    <a href="{{ url_for('admin_course_subcategory_edit', id=course.id) }}" class="btn btn-sm btn-secondary">Modifier</a>
+                    <form method="POST" action="{{ url_for('admin_course_subcategory_delete', id=course.id) }}" style="display:inline;" onsubmit="return confirm('Supprimer ce cours et tous ses sujets ?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty-state">
+                    {% if selected_domain %}
+                        Aucun cours dans ce domaine. <a href="{{ url_for('admin_course_subcategory_new') }}?domain={{ selected_domain }}">Créer un cours</a>
+                    {% else %}
+                        Aucun cours trouvé.
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h3 style="margin: 2rem 0 1rem; color: var(--text-primary);">Domaines</h3>
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Clé</th>
+                <th>Nom</th>
+                <th>Ordre</th>
+                <th>Cours</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for domain in domains %}
+            <tr>
+                <td><code>{{ domain.key }}</code></td>
+                <td><strong>{{ domain.name }}</strong></td>
+                <td>{{ domain.order_num }}</td>
+                <td>{{ domain_course_counts.get(domain.key, 0) }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('admin_courses_list') }}?domain={{ domain.key }}" class="btn btn-sm btn-info">Voir cours</a>
+                    <a href="{{ url_for('admin_course_category_edit', id=domain.id) }}" class="btn btn-sm btn-secondary">Modifier</a>
+                    <form method="POST" action="{{ url_for('admin_course_category_delete', id=domain.id) }}" style="display:inline;" onsubmit="return confirm('Supprimer ce domaine et tous ses cours ?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<script>
+function filterByDomain() {
+    const domain = document.getElementById('domain-filter').value;
+    if (domain) {
+        window.location.href = '{{ url_for("admin_courses_list") }}?domain=' + domain;
+    } else {
+        window.location.href = '{{ url_for("admin_courses_list") }}';
+    }
+}
+</script>
+{% endblock %}

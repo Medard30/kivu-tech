@@ -1,0 +1,61 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Leçons - {{ course.title }}{% endblock %}
+{% block page_title %}Leçons : {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <a href="{{ url_for('admin_courses_list') }}" class="btn btn-secondary">← Retour aux cours</a>
+</div>
+
+<div class="lesson-form-section">
+    <h3>Ajouter une leçon</h3>
+    <form method="POST" action="{{ url_for('admin_lesson_add', course_id=course.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <input type="text" name="title" placeholder="Titre de la leçon *" required>
+        </div>
+        <div class="form-group">
+            <input type="text" name="duration" placeholder="Durée (ex: 30 min)">
+        </div>
+        <div class="form-group">
+            <input type="text" name="video_url" placeholder="URL YouTube embed (https://www.youtube.com/embed/...) *" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+    </form>
+</div>
+
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Titre</th>
+                <th>Durée</th>
+                <th>Vidéo</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for lesson in course.lessons %}
+            <tr>
+                <td>{{ lesson.order_num }}</td>
+                <td>{{ lesson.title }}</td>
+                <td>{{ lesson.duration }}</td>
+                <td><a href="{{ lesson.video_url }}" target="_blank" class="btn btn-sm">Voir</a></td>
+                <td class="actions">
+                    <form method="POST" action="{{ url_for('admin_lesson_delete', lesson_id=lesson.id) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr ?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="empty-state">Aucune leçon. Ajoutez-en une ci-dessus.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

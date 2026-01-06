@@ -1,0 +1,74 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Modifier' if course else 'Nouveau' }} cours{% endblock %}
+{% block page_title %}{{ 'Modifier' if course else 'Nouveau' }} cours{% endblock %}
+
+{% block content %}
+<form method="POST" class="admin-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label for="title">Titre *</label>
+            <input type="text" id="title" name="title" value="{{ course.title if course else '' }}" required>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="description">Description *</label>
+            <textarea id="description" name="description" rows="3" required>{{ course.description if course else '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Catégorie</label>
+            <select id="category" name="category">
+                <option value="programming" {% if course and course.category == 'programming' %}selected{% endif %}>Programmation</option>
+                <option value="mathematics" {% if course and course.category == 'mathematics' %}selected{% endif %}>Mathématiques</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="level">Niveau</label>
+            <select id="level" name="level">
+                <option value="débutant" {% if course and course.level == 'débutant' %}selected{% endif %}>Débutant</option>
+                <option value="intermédiaire" {% if course and course.level == 'intermédiaire' %}selected{% endif %}>Intermédiaire</option>
+                <option value="avancé" {% if course and course.level == 'avancé' %}selected{% endif %}>Avancé</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="instructor">Instructeur</label>
+            <input type="text" id="instructor" name="instructor" value="{{ course.instructor if course else 'Kivu Tech' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="duration">Durée totale</label>
+            <input type="text" id="duration" name="duration" value="{{ course.duration if course else '' }}" placeholder="10 heures">
+        </div>
+        
+        <div class="form-group">
+            <label for="image_file">Télécharger une image</label>
+            <input type="file" id="image_file" name="image_file" accept="image/*">
+            {% if course and course.image_url %}
+            <p class="form-hint">Image actuelle : {{ course.image_url }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="image_url">Ou URL de l'image (externe)</label>
+            <input type="text" id="image_url" name="image_url" value="{{ course.image_url if course else '' }}" placeholder="https://...">
+            <p class="form-hint">L'image téléchargée sera utilisée en priorité</p>
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="published" value="1" {% if course and course.published %}checked{% endif %}>
+                Publier
+            </label>
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <a href="{{ url_for('admin_courses_list') }}" class="btn btn-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ 'Enregistrer' if course else 'Créer' }}</button>
+    </div>
+</form>
+{% endblock %}

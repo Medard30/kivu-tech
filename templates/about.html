@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('nav_about') }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<section class="section about-hero-section">
+    <div class="about-hero-bg"></div>
+    <div class="container">
+        <div class="about-hero">
+            <div class="about-text">
+                <div class="page-badge" style="margin-bottom: 1.5rem;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>{{ t('about_badge') if t('about_badge') != 'about_badge' else 'Basé à Bukavu' }}</span>
+                </div>
+                <h1 class="gradient-text-alt">{{ t('about_title') }}</h1>
+                <p>{{ t('about_description') }}</p>
+                <p>{{ t('about_mission') if t('about_mission') != 'about_mission' else 'Je crois que chaque jeune mérite d\'avoir accès aux opportunités mondiales, peu importe où il se trouve. C\'est pourquoi je partage des ressources, crée du contenu éducatif gratuit, et offre du mentorat.' }}</p>
+                
+                <div class="about-buttons">
+                    <a href="/book" class="btn btn-primary" data-testid="button-about-book">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        {{ t('book_session') }}
+                    </a>
+                    <a href="/contact" class="btn btn-outline" data-testid="button-about-contact">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        {{ t('contact_title') }}
+                    </a>
+                </div>
+            </div>
+            
+            <div class="about-image">
+                <img src="{{ url_for('static', filename='images/profile.jpeg') }}" alt="Kivu Tech" onerror="this.style.display='none'">
+                <div class="about-badge-card">
+                    <div class="badge-inner">
+                        <div class="badge-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <div class="badge-text">
+                            <strong>100%</strong>
+                            <span>{{ t('free_services') if t('free_services') != 'free_services' else 'Services Gratuits' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section story-section">
+    <div class="container">
+        <div class="story-content">
+            <div class="story-text">
+                <p class="section-label">{{ t('my_story') if t('my_story') != 'my_story' else 'Mon Histoire' }}</p>
+                <h2 class="section-title">{{ t('story_title') if t('story_title') != 'story_title' else 'Du Rêve à la Réalité' }}</h2>
+                
+                <div class="story-body">
+                    <p>{{ t('story_p1') if t('story_p1') != 'story_p1' else 'J\'ai grandi à Bukavu, une ville magnifique au bord du lac Kivu, dans l\'est de la République Démocratique du Congo. Comme beaucoup de jeunes de ma région, j\'ai fait face à des défis pour accéder aux opportunités éducatives et professionnelles.' }}</p>
+                    
+                    <p>{{ t('story_p2') if t('story_p2') != 'story_p2' else 'C\'est en découvrant le pouvoir de la technologie et d\'internet que tout a changé. J\'ai appris à coder en autodidacte, en utilisant des ressources gratuites en ligne. Chaque obstacle est devenu une occasion d\'apprendre et de grandir.' }}</p>
+                    
+                    <p>{{ t('story_p3') if t('story_p3') != 'story_p3' else 'Aujourd\'hui, je consacre mon temps à partager ce que j\'ai appris avec d\'autres jeunes. Je crois fermement que chaque jeune mérite d\'avoir accès aux mêmes opportunités, peu importe où il se trouve. C\'est pourquoi tous mes services sont gratuits.' }}</p>
+                </div>
+                
+                <div class="story-milestones">
+                    <div class="milestone">
+                        <div class="milestone-year">2019</div>
+                        <div class="milestone-text">{{ t('milestone_1') if t('milestone_1') != 'milestone_1' else 'Premières lignes de code' }}</div>
+                    </div>
+                    <div class="milestone">
+                        <div class="milestone-year">2021</div>
+                        <div class="milestone-text">{{ t('milestone_2') if t('milestone_2') != 'milestone_2' else 'Premier projet lancé' }}</div>
+                    </div>
+                    <div class="milestone">
+                        <div class="milestone-year">2023</div>
+                        <div class="milestone-text">{{ t('milestone_3') if t('milestone_3') != 'milestone_3' else 'Lancement de Kivu Tech' }}</div>
+                    </div>
+                    <div class="milestone">
+                        <div class="milestone-year">2025</div>
+                        <div class="milestone-text">{{ t('milestone_4') if t('milestone_4') != 'milestone_4' else '500+ jeunes accompagnés' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-bg">
+    <div class="container">
+        <div class="section-header text-center" style="justify-content: center;">
+            <div>
+                <p class="section-label">{{ t('what_i_do') if t('what_i_do') != 'what_i_do' else 'Ce Que Je Fais' }}</p>
+                <h2 class="section-title">{{ t('my_roles') if t('my_roles') != 'my_roles' else 'Mes Rôles' }}</h2>
+            </div>
+        </div>
+        
+        <div class="whatido-grid">
+            <div class="card whatido-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <h3>{{ t('role_developer') if t('role_developer') != 'role_developer' else 'Développeur' }}</h3>
+                <p>{{ t('role_developer_desc') if t('role_developer_desc') != 'role_developer_desc' else 'Création d\'applications web et mobiles qui résolvent de vrais problèmes dans notre communauté.' }}</p>
+                <a href="/portfolio" class="btn btn-secondary btn-sm" style="margin-top: 1rem;">
+                    {{ t('view_projects') if t('view_projects') != 'view_projects' else 'Voir les Projets' }}
+                </a>
+            </div>
+            
+            <div class="card whatido-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h3>{{ t('role_connector') if t('role_connector') != 'role_connector' else 'Connecteur de Jeunes' }}</h3>
+                <p>{{ t('role_connector_desc') if t('role_connector_desc') != 'role_connector_desc' else 'Connexion des jeunes aux bourses, fellowships et opportunités mondiales.' }}</p>
+                <a href="/opportunities" class="btn btn-secondary btn-sm" style="margin-top: 1rem;">
+                    {{ t('view_opportunities') if t('view_opportunities') != 'view_opportunities' else 'Voir les Opportunités' }}
+                </a>
+            </div>
+            
+            <div class="card whatido-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </div>
+                <h3>{{ t('role_educator') if t('role_educator') != 'role_educator' else 'Éducateur' }}</h3>
+                <p>{{ t('role_educator_desc') if t('role_educator_desc') != 'role_educator_desc' else 'Création de cours vidéo gratuits pour enseigner les mathématiques et la programmation.' }}</p>
+                <a href="/learn" class="btn btn-secondary btn-sm" style="margin-top: 1rem;">
+                    {{ t('view_courses') if t('view_courses') != 'view_courses' else 'Voir les Cours' }}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header text-center" style="justify-content: center;">
+            <div>
+                <p class="section-label">{{ t('my_values') if t('my_values') != 'my_values' else 'Mes Valeurs' }}</p>
+                <h2 class="section-title">{{ t('values_title') if t('values_title') != 'values_title' else 'Ce En Quoi Je Crois' }}</h2>
+            </div>
+        </div>
+        
+        <div class="values-grid">
+            <div class="card value-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3>{{ t('value_access') if t('value_access') != 'value_access' else 'Accès' }}</h3>
+                <p>{{ t('value_access_desc') if t('value_access_desc') != 'value_access_desc' else 'L\'éducation et les opportunités doivent être accessibles à tous.' }}</p>
+            </div>
+            
+            <div class="card value-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h3>{{ t('value_community') if t('value_community') != 'value_community' else 'Communauté' }}</h3>
+                <p>{{ t('value_community_desc') if t('value_community_desc') != 'value_community_desc' else 'Ensemble, nous pouvons accomplir plus que seuls.' }}</p>
+            </div>
+            
+            <div class="card value-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <h3>{{ t('value_impact') if t('value_impact') != 'value_impact' else 'Impact' }}</h3>
+                <p>{{ t('value_impact_desc') if t('value_impact_desc') != 'value_impact_desc' else 'Créer un changement positif durable dans notre communauté.' }}</p>
+            </div>
+            
+            <div class="card value-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <h3>{{ t('value_excellence') if t('value_excellence') != 'value_excellence' else 'Excellence' }}</h3>
+                <p>{{ t('value_excellence_desc') if t('value_excellence_desc') != 'value_excellence_desc' else 'Viser l\'excellence dans tout ce que nous faisons.' }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mission-section">
+    <div class="mission-blob"></div>
+    <div class="container">
+        <div class="mission-content">
+            <div class="mission-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h2>{{ t('mission_title') if t('mission_title') != 'mission_title' else 'Ma Mission' }}</h2>
+            <blockquote>{{ t('mission_quote') if t('mission_quote') != 'mission_quote' else '"Connecter les jeunes au savoir, aux opportunités et aux compétences nécessaires pour réussir dans le monde numérique."' }}</blockquote>
+            <div class="cta-buttons">
+                <a href="/opportunities" class="btn btn-primary btn-lg" data-testid="button-mission-opportunities">
+                    {{ t('hero_cta') }}
+                </a>
+                <a href="/learn" class="btn btn-outline btn-lg" data-testid="button-mission-learn">
+                    {{ t('hero_cta2') }}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

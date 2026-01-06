@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('login') }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <span>{{ t('welcome_back') if t('welcome_back') != 'welcome_back' else 'Bienvenue' }}</span>
+        </div>
+        <h1>{{ t('login') }}</h1>
+        <p>{{ t('login_description') if t('login_description') != 'login_description' else 'Connectez-vous pour accéder aux cours et suivre votre progression' }}</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container" style="max-width: 450px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}" data-testid="alert-{{ category }}">
+                    {% if category == 'success' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    {% endif %}
+                    <p>{{ message }}</p>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="card" style="padding: 2rem;">
+            <form method="POST" data-testid="form-login">
+                <div class="form-group">
+                    <label class="form-label" for="email">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline; vertical-align: middle; margin-right: 0.25rem;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        {{ t('contact_email') }}
+                    </label>
+                    <input type="email" id="email" name="email" required class="form-input" placeholder="{{ t('email_placeholder') }}" data-testid="input-email">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="password">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline; vertical-align: middle; margin-right: 0.25rem;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        {{ t('password') }}
+                    </label>
+                    <input type="password" id="password" name="password" required class="form-input" data-testid="input-password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" data-testid="button-login">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    {{ t('login') }}
+                </button>
+            </form>
+            
+            <div class="divider">
+                <span>{{ t('or') if t('or') != 'or' else 'ou' }}</span>
+            </div>
+            
+            <p class="text-center text-muted text-sm">
+                {{ t('no_account') }} 
+                <a href="/signup" class="link-primary" data-testid="link-signup">{{ t('signup') }}</a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

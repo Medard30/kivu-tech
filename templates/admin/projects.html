@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Portfolio{% endblock %}
+{% block page_title %}Gérer le portfolio{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <a href="{{ url_for('admin_project_new') }}" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Nouveau projet
+    </a>
+</div>
+
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Description</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for proj in projects %}
+            <tr>
+                <td>
+                    <div class="item-title">{{ proj.title }}</div>
+                </td>
+                <td>{{ proj.description[:100] }}...</td>
+                <td>
+                    {% if proj.published %}
+                        <span class="status status-published">Publié</span>
+                    {% else %}
+                        <span class="status status-draft">Brouillon</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <a href="{{ url_for('admin_project_edit', id=proj.id) }}" class="btn btn-sm btn-secondary">Modifier</a>
+                    <form method="POST" action="{{ url_for('admin_project_delete', id=proj.id) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr ?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="empty-state">Aucun projet trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

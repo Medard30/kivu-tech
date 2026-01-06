@@ -1,0 +1,148 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Gestion des Sujets{% endblock %}
+{% block page_title %}Gérer les Sujets{% endblock %}
+
+{% block content %}
+<div class="hierarchy-nav">
+    <a href="{{ url_for('admin_courses_list') }}" class="hierarchy-label">Domaine</a>
+    <span class="hierarchy-arrow">→</span>
+    <a href="{{ url_for('admin_courses_list') }}{% if selected_domain %}?domain={{ selected_domain }}{% endif %}" class="hierarchy-label">Cours</a>
+    <span class="hierarchy-arrow">→</span>
+    <span class="hierarchy-label active">Sujets</span>
+</div>
+
+<div class="content-header" style="flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+    <div class="filter-group">
+        <label for="domain-filter">Domaine:</label>
+        <select id="domain-filter" class="form-select" onchange="filterByDomain()">
+            <option value="">-- Sélectionner --</option>
+            {% for domain in domains %}
+            <option value="{{ domain.key }}" {% if selected_domain == domain.key %}selected{% endif %}>{{ domain.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="course-filter">Cours:</label>
+        <select id="course-filter" class="form-select" onchange="filterByCourse()" {% if not selected_domain %}disabled{% endif %}>
+            <option value="">-- Sélectionner --</option>
+            {% for course in filtered_courses %}
+            <option value="{{ course.key }}" {% if selected_course == course.key %}selected{% endif %}>{{ course.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% if selected_course %}
+    <a href="{{ url_for('admin_course_topic_new') }}?domain={{ selected_domain }}&course={{ selected_course }}" class="btn btn-primary" style="margin-left: auto;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Nouveau Sujet
+    </a>
+    {% endif %}
+</div>
+
+{% if not selected_domain %}
+<div class="info-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+    <p>Sélectionnez un <strong>domaine</strong> puis un <strong>cours</strong> pour voir et gérer les sujets.</p>
+</div>
+{% elif not selected_course %}
+<div class="info-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+    <p>Sélectionnez un <strong>cours</strong> pour voir et gérer ses sujets.</p>
+</div>
+{% else %}
+
+<h3 style="margin: 1.5rem 0 1rem; color: var(--text-primary);">
+    Sujets dans "{{ selected_course_name }}"
+    <span style="font-weight: normal; color: var(--text-secondary); font-size: 0.9rem;">
+        ({{ selected_domain_name }})
+    </span>
+</h3>
+
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 50px;">Ordre</th>
+                <th>Titre</th>
+                <th>Slug</th>
+                <th>Vidéo</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for topic in topics %}
+            <tr>
+                <td>{{ topic.order_num }}</td>
+                <td><strong>{{ topic.name }}</strong></td>
+                <td><code>{{ topic.slug }}</code></td>
+                <td>
+                    {% if topic.video_url %}
+                        <span class="status status-published">Oui</span>
+                    {% else %}
+                        <span class="status status-draft">Non</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <a href="{{ url_for('admin_course_topic_edit', id=topic.id) }}?domain={{ selected_domain }}&course={{ selected_course }}" class="btn btn-sm btn-secondary">Modifier</a>
+                    <form method="POST" action="{{ url_for('admin_course_topic_delete', id=topic.id) }}" style="display:inline;" onsubmit="return confirm('Supprimer ce sujet ?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="redirect_domain" value="{{ selected_domain }}">
+                        <input type="hidden" name="redirect_course" value="{{ selected_course }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="empty-state">
+                    Aucun sujet dans ce cours. <a href="{{ url_for('admin_course_topic_new') }}?domain={{ selected_domain }}&course={{ selected_course }}">Créer un sujet</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<script>
+const allCourses = {{ all_courses_json|safe }};
+
+function filterByDomain() {
+    const domain = document.getElementById('domain-filter').value;
+    if (domain) {
+        window.location.href = '{{ url_for("admin_course_topics_list") }}?domain=' + domain;
+    } else {
+        window.location.href = '{{ url_for("admin_course_topics_list") }}';
+    }
+}
+
+function filterByCourse() {
+    const domain = document.getElementById('domain-filter').value;
+    const course = document.getElementById('course-filter').value;
+    if (domain && course) {
+        window.location.href = '{{ url_for("admin_course_topics_list") }}?domain=' + domain + '&course=' + course;
+    } else if (domain) {
+        window.location.href = '{{ url_for("admin_course_topics_list") }}?domain=' + domain;
+    }
+}
+
+document.getElementById('domain-filter').addEventListener('change', function() {
+    const courseSelect = document.getElementById('course-filter');
+    const domain = this.value;
+    
+    courseSelect.innerHTML = '<option value="">-- Sélectionner --</option>';
+    
+    if (domain && allCourses[domain]) {
+        allCourses[domain].forEach(function(course) {
+            const option = document.createElement('option');
+            option.value = course.key;
+            option.textContent = course.name;
+            courseSelect.appendChild(option);
+        });
+        courseSelect.disabled = false;
+    } else {
+        courseSelect.disabled = true;
+    }
+});
+</script>
+{% endblock %}

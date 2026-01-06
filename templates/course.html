@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <a href="/learn" class="btn btn-ghost btn-sm" style="margin-bottom: 1rem;" data-testid="button-back-courses">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            {{ t('back_to_courses') if t('back_to_courses') != 'back_to_courses' else 'Retour aux cours' }}
+        </a>
+        <h1>{{ course.title }}</h1>
+        <p>{{ course.description }}</p>
+        <div class="flex gap-2 justify-center flex-wrap" style="margin-top: 1rem;">
+            <span class="badge badge-success">{{ t('free') }}</span>
+            <span class="badge">{{ t(course.level) }}</span>
+            <span class="badge badge-outline">{{ course.duration }}</span>
+            <span class="badge badge-outline">{{ enrollment_count }} {{ t('students_enrolled') }}</span>
+        </div>
+        
+        <div style="margin-top: 1.5rem;">
+            {% if is_logged_in %}
+                {% if is_enrolled %}
+                    <span class="btn btn-secondary" style="cursor: default;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        {{ t('enrolled') }}
+                    </span>
+                {% else %}
+                    <form action="/enroll/{{ course.id }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-primary" data-testid="button-enroll">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                            {{ t('enroll') }}
+                        </button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <a href="/login?next=/learn/{{ course.id }}" class="btn btn-primary" data-testid="button-login-enroll">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    {{ t('login_to_enroll') }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="course-layout">
+            {% if current_lesson %}
+            <div class="video-player" id="video-player">
+                <div class="video-container">
+                    <iframe 
+                        src="{{ current_lesson.video_url }}" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="video-info">
+                    <div class="flex gap-2" style="margin-bottom: 0.5rem;">
+                        <span class="badge badge-outline">{{ t('lesson') if t('lesson') != 'lesson' else 'Leçon' }} {{ loop.index if loop else 1 }}</span>
+                    </div>
+                    <h2>{{ current_lesson.title }}</h2>
+                    <p class="text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline; vertical-align: middle;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        {{ current_lesson.duration }}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="lessons-sidebar">
+                <h3>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    {{ t('lessons') }}
+                </h3>
+                <p class="text-muted text-sm">{{ course.lessons|length }} {{ t('lessons') }} - {{ course.duration }}</p>
+                <div class="lessons-list">
+                    {% for lesson in course.lessons %}
+                    <a href="/learn/{{ course.id }}?lesson={{ lesson.id }}" 
+                       class="lesson-item {% if current_lesson and current_lesson.id == lesson.id %}active{% endif %}"
+                       data-testid="lesson-item-{{ lesson.id }}">
+                        <span class="lesson-number">{{ loop.index }}</span>
+                        <div class="lesson-info">
+                            <span class="lesson-title">{{ lesson.title }}</span>
+                            <span class="lesson-duration">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                {{ lesson.duration }}
+                            </span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

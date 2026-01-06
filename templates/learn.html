@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('nav_learn') }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header-with-animation">
+            <div>
+                <div class="page-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    <span>{{ t('free_videos') if t('free_videos') != 'free_videos' else 'Vidéos Gratuites' }}</span>
+                </div>
+                <h1>{{ t('section_courses') }}</h1>
+                <p>{{ t('learn_description') if t('learn_description') != 'learn_description' else 'Cours vidéo gratuits en mathématiques et programmation' }}</p>
+            </div>
+            <div class="page-header-animation">
+                <lottie-player 
+                    src="{{ url_for('static', filename='images/education-animation.json') }}"
+                    background="transparent"
+                    speed="0.8"
+                    loop
+                    autoplay>
+                </lottie-player>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section section-bg">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </div>
+                <div class="stat-value">{{ courses|length }}</div>
+                <div class="stat-label">{{ t('total_courses') if t('total_courses') != 'total_courses' else 'Cours Disponibles' }}</div>
+            </div>
+            <div class="stat-card card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                </div>
+                {% set total_lessons = namespace(count=0) %}{% for c in courses %}{% set total_lessons.count = total_lessons.count + c.lessons|length %}{% endfor %}<div class="stat-value">{{ total_lessons.count }}</div>
+                <div class="stat-label">{{ t('total_lessons') if t('total_lessons') != 'total_lessons' else 'Leçons Vidéo' }}</div>
+            </div>
+            <div class="stat-card card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="stat-value">500+</div>
+                <div class="stat-label">{{ t('total_students') if t('total_students') != 'total_students' else 'Étudiants' }}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <p class="section-label">{{ t('browse_by_subject') if t('browse_by_subject') != 'browse_by_subject' else 'Parcourir par Matière' }}</p>
+                <h2 class="section-title">{{ t('choose_subject') if t('choose_subject') != 'choose_subject' else 'Choisissez une Matière' }}</h2>
+            </div>
+        </div>
+        
+        <div class="grid grid-2">
+            <a href="/learn/math" class="category-card card" data-testid="link-category-math">
+                <div class="category-icon math-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </div>
+                <div class="category-content">
+                    <h3>{{ t('mathematics') if t('mathematics') != 'mathematics' else 'Mathématiques' }}</h3>
+                    <p>{{ t('math_desc') if t('math_desc') != 'math_desc' else 'Algèbre, Trigonométrie, Calcul et plus' }}</p>
+                    <div class="category-meta">
+                        <span class="badge badge-outline">4 {{ t('subcategories') if t('subcategories') != 'subcategories' else 'sous-catégories' }}</span>
+                    </div>
+                </div>
+                <div class="category-arrow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+            </a>
+            
+            <a href="/learn/programming" class="category-card card" data-testid="link-category-programming">
+                <div class="category-icon code-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <div class="category-content">
+                    <h3>{{ t('programming') if t('programming') != 'programming' else 'Programmation' }}</h3>
+                    <p>{{ t('programming_desc') if t('programming_desc') != 'programming_desc' else 'Python, JavaScript, Développement Web' }}</p>
+                    <div class="category-meta">
+                        <span class="badge badge-outline">3 {{ t('subcategories') if t('subcategories') != 'subcategories' else 'sous-catégories' }}</span>
+                    </div>
+                </div>
+                <div class="category-arrow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section section-bg">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <p class="section-label">{{ t('video_courses') if t('video_courses') != 'video_courses' else 'Cours Vidéo' }}</p>
+                <h2 class="section-title">{{ t('start_learning') if t('start_learning') != 'start_learning' else 'Commencez à Apprendre' }}</h2>
+            </div>
+        </div>
+        
+        <div class="grid grid-2">
+            {% for course in courses %}
+            <div class="card" data-testid="card-course-{{ course.id }}">
+                <div class="card-image">
+                    {% if 'math' in course.category|lower or 'mathématiques' in course.title|lower %}
+                    <img src="{{ url_for('static', filename='images/math-course.jpg') }}" alt="{{ course.title }}">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/programming-course.png') }}" alt="{{ course.title }}">
+                    {% endif %}
+                </div>
+                <div class="card-content">
+                    <div class="flex gap-2" style="margin-bottom: 0.75rem; flex-wrap: wrap;">
+                        <span class="badge">{{ t(course.category) if t(course.category) != course.category else course.category }}</span>
+                        <span class="badge badge-success">{{ t('free') }}</span>
+                        <span class="badge badge-outline">{{ course.enrollment_count }} {{ t('students_enrolled') }}</span>
+                    </div>
+                    <h3 class="card-title">{{ course.title }}</h3>
+                    <p class="card-description">{{ course.description }}</p>
+                    <div class="card-meta" style="margin-top: 1rem;">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            {{ course.duration }}
+                        </span>
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            {{ t(course.level) }}
+                        </span>
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            {{ course.lessons|length }} {{ t('lessons') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="/learn/{{ course.id }}" class="btn btn-primary" style="width: 100%;" data-testid="button-start-{{ course.id }}">
+                        {{ t('start_course') if t('start_course') != 'start_course' else 'Commencer le Cours' }}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section-bg">
+    <div class="container">
+        <div class="section-header text-center" style="justify-content: center;">
+            <div>
+                <p class="section-label">{{ t('why_learn_here') if t('why_learn_here') != 'why_learn_here' else 'Pourquoi Apprendre Ici' }}</p>
+                <h2 class="section-title">{{ t('benefits_title') if t('benefits_title') != 'benefits_title' else 'Les Avantages' }}</h2>
+            </div>
+        </div>
+        
+        <div class="why-learn-grid">
+            <div class="card why-learn-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <h3>{{ t('benefit_free') if t('benefit_free') != 'benefit_free' else '100% Gratuit' }}</h3>
+                <p>{{ t('benefit_free_desc') if t('benefit_free_desc') != 'benefit_free_desc' else 'Tous nos cours sont entièrement gratuits et le resteront.' }}</p>
+            </div>
+            <div class="card why-learn-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                </div>
+                <h3>{{ t('benefit_video') if t('benefit_video') != 'benefit_video' else 'Vidéos de Qualité' }}</h3>
+                <p>{{ t('benefit_video_desc') if t('benefit_video_desc') != 'benefit_video_desc' else 'Des explications claires avec des exemples pratiques.' }}</p>
+            </div>
+            <div class="card why-learn-card">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h3>{{ t('benefit_community') if t('benefit_community') != 'benefit_community' else 'Communauté' }}</h3>
+                <p>{{ t('benefit_community_desc') if t('benefit_community_desc') != 'benefit_community_desc' else 'Rejoignez une communauté d\'apprenants motivés.' }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.category-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.category-card:hover {
+    transform: translateY(-2px);
+}
+.category-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+.math-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+.code-icon {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+.category-content {
+    flex: 1;
+    min-width: 0;
+}
+.category-content h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+}
+.category-content p {
+    margin: 0 0 0.75rem 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.category-meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.category-arrow {
+    color: var(--text-tertiary);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+.category-card:hover .category-arrow {
+    transform: translateX(4px);
+    color: var(--primary);
+}
+
+@media (max-width: 640px) {
+    .category-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    .category-arrow {
+        display: none;
+    }
+}
+</style>
+{% endblock %}

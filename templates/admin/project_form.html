@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Modifier' if project else 'Nouveau' }} projet{% endblock %}
+{% block page_title %}{{ 'Modifier' if project else 'Nouveau' }} projet{% endblock %}
+
+{% block content %}
+<form method="POST" class="admin-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label for="title">Titre *</label>
+            <input type="text" id="title" name="title" value="{{ project.title if project else '' }}" required>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="description">Description courte *</label>
+            <textarea id="description" name="description" rows="2" required>{{ project.description if project else '' }}</textarea>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="problem">Problème résolu</label>
+            <textarea id="problem" name="problem" rows="3">{{ project.problem if project else '' }}</textarea>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="solution">Solution apportée</label>
+            <textarea id="solution" name="solution" rows="3">{{ project.solution if project else '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="technologies">Technologies utilisées</label>
+            <input type="text" id="technologies" name="technologies" value="{{ project.technologies if project else '' }}" placeholder="React, Python, PostgreSQL...">
+        </div>
+        
+        <div class="form-group">
+            <label for="impact">Impact / Résultats</label>
+            <input type="text" id="impact" name="impact" value="{{ project.impact if project else '' }}" placeholder="500+ utilisateurs...">
+        </div>
+        
+        <div class="form-group">
+            <label for="image_file">Télécharger une image</label>
+            <input type="file" id="image_file" name="image_file" accept="image/*">
+            {% if project and project.image_url %}
+            <p class="form-hint">Image actuelle : {{ project.image_url }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="image_url">Ou URL de l'image (externe)</label>
+            <input type="text" id="image_url" name="image_url" value="{{ project.image_url if project else '' }}" placeholder="https://...">
+            <p class="form-hint">L'image téléchargée sera utilisée en priorité</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="demo_url">URL de la démo</label>
+            <input type="url" id="demo_url" name="demo_url" value="{{ project.demo_url if project else '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="github_url">URL GitHub</label>
+            <input type="url" id="github_url" name="github_url" value="{{ project.github_url if project else '' }}">
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="featured" value="1" {% if project and project.featured %}checked{% endif %}>
+                En vedette
+            </label>
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="published" value="1" {% if project and project.published %}checked{% endif %}>
+                Publier
+            </label>
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <a href="{{ url_for('admin_projects') }}" class="btn btn-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ 'Enregistrer' if project else 'Créer' }}</button>
+    </div>
+</form>
+{% endblock %}

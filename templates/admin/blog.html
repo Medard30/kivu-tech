@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Blog{% endblock %}
+{% block page_title %}Gérer le blog{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <a href="{{ url_for('admin_post_new') }}" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Nouvel article
+    </a>
+</div>
+
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Temps de lecture</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for post in posts %}
+            <tr>
+                <td>
+                    <div class="item-title">{{ post.title }}</div>
+                    <div class="item-subtitle">/blog/{{ post.slug }}</div>
+                </td>
+                <td><span class="badge">{{ post.category }}</span></td>
+                <td>{{ post.read_time }} min</td>
+                <td>
+                    {% if post.published %}
+                        <span class="status status-published">Publié</span>
+                    {% else %}
+                        <span class="status status-draft">Brouillon</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <a href="{{ url_for('admin_post_edit', id=post.id) }}" class="btn btn-sm btn-secondary">Modifier</a>
+                    <form method="POST" action="{{ url_for('admin_post_delete', id=post.id) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr ?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="empty-state">Aucun article trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if category %}Modifier{% else %}Nouvelle{% endif %} Catégorie{% endblock %}
+{% block page_title %}{% if category %}Modifier la catégorie{% else %}Nouvelle catégorie{% endif %}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <form method="POST" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        
+        <div class="form-group">
+            <label for="key">Clé (identifiant URL)</label>
+            <input type="text" id="key" name="key" value="{{ category.key if category else '' }}" required
+                   placeholder="ex: math, coding" pattern="[a-z0-9_-]+" 
+                   title="Lettres minuscules, chiffres, tirets et underscores uniquement">
+            <small>Utilisé dans les URLs. Ex: /learn/<strong>math</strong></small>
+        </div>
+        
+        <div class="form-group">
+            <label for="name">Nom</label>
+            <input type="text" id="name" name="name" value="{{ category.name if category else '' }}" required
+                   placeholder="ex: Mathématiques, Programmation">
+        </div>
+        
+        <div class="form-group">
+            <label for="order_num">Ordre d'affichage</label>
+            <input type="number" id="order_num" name="order_num" value="{{ category.order_num if category else 0 }}" min="0">
+            <small>Les catégories avec un ordre plus petit apparaissent en premier</small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if category %}Mettre à jour{% else %}Créer{% endif %}
+            </button>
+            <a href="{{ url_for('admin_course_topics') }}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

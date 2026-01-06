@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ thread.title }} - Forum Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="forum-thread-page coursera-style">
+    <div class="container">
+        <a href="{{ url_for('forum') }}" class="back-link" data-testid="link-back-forum">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Retour au forum
+        </a>
+        
+        <div class="main-post" data-testid="main-post">
+            <div class="post-header">
+                <div class="post-avatar">
+                    {% if thread.creator_avatar %}
+                        <img src="{{ thread.creator_avatar }}" alt="{{ thread.creator_name }}">
+                    {% else %}
+                        <div class="avatar-placeholder large">{{ thread.creator_name[0] }}</div>
+                    {% endif %}
+                </div>
+                <div class="post-meta">
+                    <span class="author-name">{{ thread.creator_name }}{% if thread.creator_is_developer %} <span class="dev-icon" title="Développeur">&lt;/&gt;</span>{% endif %}</span>
+                    <span class="time-ago">{{ relative_time(thread.created_at) }}</span>
+                </div>
+                <span class="category-tag">{{ thread.category }}</span>
+            </div>
+            <h1 class="post-title">{{ thread.title }}</h1>
+            <div class="post-content">
+                <p>{{ thread.content or '' }}</p>
+            </div>
+            {% if current_user.is_authenticated %}
+                <div class="post-actions">
+                    <button class="reply-trigger" onclick="document.getElementById('reply-form').scrollIntoView({behavior: 'smooth'}); document.getElementById('reply-textarea').focus();" data-testid="button-reply-main">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 17 4 12 9 7"></polyline><path d="M20 18v-2a4 4 0 0 0-4-4H4"></path></svg>
+                        Répondre
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+        
+        {% if messages %}
+            <div class="replies-section">
+                <h2 class="replies-heading">{{ messages|length }} réponse{% if messages|length > 1 %}s{% endif %}</h2>
+                
+                <div class="replies-list">
+                    {% for msg in messages %}
+                        <div class="reply-item" data-testid="message-{{ msg.id }}">
+                            <div class="reply-avatar">
+                                {% if msg.sender_avatar %}
+                                    <img src="{{ msg.sender_avatar }}" alt="{{ msg.sender_name }}">
+                                {% else %}
+                                    <div class="avatar-placeholder">{{ msg.sender_name[0] }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="reply-body">
+                                <div class="reply-header">
+                                    <span class="author-name">{{ msg.sender_name }}{% if msg.sender_is_developer %} <span class="dev-icon" title="Développeur">&lt;/&gt;</span>{% endif %}</span>
+                                    <span class="time-ago">{{ relative_time(msg.created_at) }}</span>
+                                </div>
+                                <div class="reply-content">
+                                    <p>{{ msg.content }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="reply-form-section" id="reply-form">
+            {% if current_user.is_authenticated %}
+                <h3>Ajouter une réponse</h3>
+                <form method="POST" class="reply-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <textarea name="content" id="reply-textarea" rows="4" required placeholder="Écrivez votre réponse..." data-testid="textarea-reply"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-testid="button-submit-reply">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        Publier
+                    </button>
+                </form>
+            {% else %}
+                <div class="login-prompt">
+                    <p>Connectez-vous pour répondre à cette discussion</p>
+                    <a href="{{ url_for('user_login', next=request.url) }}" class="btn btn-primary">Se connecter</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

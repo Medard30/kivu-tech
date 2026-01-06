@@ -1,0 +1,129 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Gestion des Développeurs{% endblock %}
+{% block page_title %}Développeurs{% endblock %}
+
+{% block content %}
+<div class="admin-header-actions">
+    <div class="admin-tabs">
+        <button class="admin-tab {% if status_filter == 'all' %}active{% endif %}" onclick="window.location.href='/admin/developers'">
+            Tous ({{ developers|length }})
+        </button>
+        <button class="admin-tab {% if status_filter == 'submitted' %}active{% endif %}" onclick="window.location.href='/admin/developers?status=submitted'">
+            En attente ({{ pending_count }})
+        </button>
+        <button class="admin-tab {% if status_filter == 'approved' %}active{% endif %}" onclick="window.location.href='/admin/developers?status=approved'">
+            Approuvés
+        </button>
+        <button class="admin-tab {% if status_filter == 'rejected' %}active{% endif %}" onclick="window.location.href='/admin/developers?status=rejected'">
+            Rejetés
+        </button>
+    </div>
+    <a href="{{ url_for('admin_developer_new') }}" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Ajouter un développeur
+    </a>
+</div>
+
+{% if pending_count > 0 and status_filter != 'submitted' %}
+<div class="alert alert-info" style="margin-bottom: 1.5rem;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <p>{{ pending_count }} profil(s) en attente de validation. <a href="/admin/developers?status=submitted">Voir les demandes</a></p>
+</div>
+{% endif %}
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Développeur</th>
+                <th>Compétences</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dev in developers %}
+            <tr>
+                <td>
+                    <div class="admin-dev-info">
+                        <div class="admin-dev-avatar">
+                            {% if dev.avatar_url %}
+                            <img src="{{ dev.avatar_url }}" alt="{{ dev.name }}">
+                            {% else %}
+                            <span>{{ dev.name[0]|upper }}</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <strong>{{ dev.name }}</strong>
+                            {% if dev.featured %}
+                            <span class="badge badge-warning" style="margin-left: 0.5rem;">En vedette</span>
+                            {% endif %}
+                            {% if dev.github_url %}
+                            <br><a href="{{ dev.github_url }}" target="_blank" class="text-muted">{{ dev.github_url }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="admin-skills-list">
+                        {% for skill in dev.skills.split(',')[:3] %}
+                        <span class="badge badge-secondary">{{ skill|trim }}</span>
+                        {% endfor %}
+                        {% if dev.skills.split(',')|length > 3 %}
+                        <span class="badge badge-secondary">+{{ dev.skills.split(',')|length - 3 }}</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>{{ dev.developer_type|capitalize if dev.developer_type else 'Junior' }}</td>
+                <td>{{ dev.location if dev.location else 'Non spécifié' }}</td>
+                <td>
+                    {% if dev.status == 'approved' %}
+                    <span class="badge badge-success">Approuvé</span>
+                    {% elif dev.status == 'submitted' %}
+                    <span class="badge badge-warning">En attente</span>
+                    {% else %}
+                    <span class="badge badge-danger">Rejeté</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="admin-actions">
+                        {% if dev.status == 'submitted' %}
+                        <form method="POST" action="{{ url_for('admin_developer_approve', id=dev.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-success" title="Approuver">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_developer_reject', id=dev.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger" title="Rejeter">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{{ url_for('admin_developer_edit', id=dev.id) }}" class="btn btn-sm btn-secondary" title="Modifier">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </a>
+                        <form method="POST" action="{{ url_for('admin_developer_delete', id=dev.id) }}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce développeur ?');">
+                            <button type="submit" class="btn btn-sm btn-danger" title="Supprimer">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if not developers %}
+<div class="empty-state">
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <h3>Aucun développeur</h3>
+    <p>Les développeurs soumis via le formulaire public apparaîtront ici.</p>
+    <a href="{{ url_for('admin_developer_new') }}" class="btn btn-primary">Ajouter manuellement</a>
+</div>
+{% endif %}
+{% endblock %}

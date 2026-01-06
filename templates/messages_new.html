@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau message à {{ other_user.name }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="new-message-page">
+    <div class="container">
+        <div class="page-header">
+            <h1>Envoyer un message</h1>
+            <p>À {{ other_user.name }}</p>
+        </div>
+        
+        <form method="POST" class="message-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-group">
+                <label for="content">Votre message</label>
+                <textarea id="content" name="content" rows="6" required placeholder="Écrivez votre message..." data-testid="textarea-message"></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('developers') }}" class="btn btn-outline">Annuler</a>
+                <button type="submit" class="btn btn-primary" data-testid="button-send">Envoyer</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

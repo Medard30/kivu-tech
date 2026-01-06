@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Favoris - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="favorites-page">
+    <div class="container">
+        <div class="page-header">
+            <h1>Mes Favoris</h1>
+            <p>Vos opportunités et projets sauvegardés</p>
+        </div>
+        
+        {% if opportunities or projects %}
+            <div class="favorites-tabs">
+                <button class="tab-btn active" data-tab="opportunities" data-testid="tab-opportunities">
+                    Opportunités ({{ opportunities|length }})
+                </button>
+                <button class="tab-btn" data-tab="projects" data-testid="tab-projects">
+                    Projets ({{ projects|length }})
+                </button>
+            </div>
+            
+            <div class="tab-content" id="tab-opportunities">
+                {% if opportunities %}
+                    <div class="opportunities-grid">
+                        {% for opp in opportunities %}
+                            <div class="opportunity-card" data-testid="card-opportunity-{{ opp.id }}">
+                                <div class="card-header">
+                                    <span class="category-badge">{{ opp.category }}</span>
+                                    <button class="favorite-btn active" onclick="toggleFavorite('opportunity', {{ opp.id }}, this)" data-testid="button-unfavorite-{{ opp.id }}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                    </button>
+                                </div>
+                                <h3>{{ opp.title }}</h3>
+                                <p>{{ opp.description[:120] }}...</p>
+                                <div class="card-meta">
+                                    <span>{{ opp.location }}</span>
+                                    <span>{{ format_deadline(opp.deadline, lang) }}</span>
+                                </div>
+                                <a href="{{ opp.apply_url }}" target="_blank" class="btn btn-primary btn-sm">Postuler</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">Aucune opportunité sauvegardée</p>
+                {% endif %}
+            </div>
+            
+            <div class="tab-content hidden" id="tab-projects">
+                {% if projects %}
+                    <div class="projects-grid">
+                        {% for proj in projects %}
+                            <div class="project-card" data-testid="card-project-{{ proj.id }}">
+                                <div class="card-header">
+                                    <button class="favorite-btn active" onclick="toggleFavorite('project', {{ proj.id }}, this)" data-testid="button-unfavorite-project-{{ proj.id }}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                    </button>
+                                </div>
+                                {% if proj.image_url %}
+                                    <img src="{{ proj.image_url }}" alt="{{ proj.title }}">
+                                {% endif %}
+                                <h3>{{ proj.title }}</h3>
+                                <p>{{ proj.description[:100] }}...</p>
+                                <a href="{{ url_for('project_detail', id=proj.id) }}" class="btn btn-outline btn-sm">Voir détails</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="empty-state">Aucun projet sauvegardé</p>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="empty-state-large">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <h2>Aucun favori</h2>
+                <p>Explorez les opportunités et projets pour commencer à sauvegarder vos préférés !</p>
+                <div class="actions">
+                    <a href="{{ url_for('opportunities') }}" class="btn btn-primary">Voir les opportunités</a>
+                    <a href="{{ url_for('portfolio') }}" class="btn btn-outline">Voir les projets</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+var csrfToken = '{{ csrf_token() }}';
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    });
+});
+
+function toggleFavorite(type, id, btn) {
+    fetch('/favorites/toggle', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({item_type: type, item_id: id, csrf_token: csrfToken})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success && !data.is_favorited) {
+            btn.closest('.opportunity-card, .project-card').remove();
+        }
+    });
+}
+</script>
+{% endblock %}

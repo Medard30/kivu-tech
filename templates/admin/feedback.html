@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Feedback{% endblock %}
+{% block page_title %}Feedback des utilisateurs{% endblock %}
+
+{% block content %}
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Note</th>
+                <th>Commentaire</th>
+                <th>Page</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fb in feedback %}
+            <tr>
+                <td>
+                    <div class="feedback-rating">
+                        {% for i in range(fb.rating) %}
+                            <span class="star filled">★</span>
+                        {% endfor %}
+                        {% for i in range(5 - fb.rating) %}
+                            <span class="star">★</span>
+                        {% endfor %}
+                    </div>
+                </td>
+                <td>{{ fb.comment or 'Pas de commentaire' }}</td>
+                <td>{{ fb.page }}</td>
+                <td>{{ fb.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="empty-state">Aucun feedback reçu.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

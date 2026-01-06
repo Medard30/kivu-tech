@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{% if developer %}Modifier{% else %}Créer{% endif %} mon profil - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="edit-profile-page">
+    <div class="container">
+        <div class="page-header">
+            <h1>{% if developer %}Modifier mon profil développeur{% else %}Créer mon profil développeur{% endif %}</h1>
+            <p>Présentez-vous à la communauté Kivu Tech</p>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data" class="profile-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Nom complet *</label>
+                    <input type="text" id="name" name="name" required value="{{ developer.name if developer else current_user.name }}" data-testid="input-name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">Localisation</label>
+                    <input type="text" id="location" name="location" value="{{ developer.location if developer else 'Kivu' }}" placeholder="Bukavu, Goma, Kinshasa..." data-testid="input-location">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="skills">Compétences * (séparées par des virgules)</label>
+                <input type="text" id="skills" name="skills" required value="{{ developer.skills if developer else '' }}" placeholder="Python, JavaScript, React, Flask..." data-testid="input-skills">
+            </div>
+            
+            <div class="form-group">
+                <label for="developer_type">Type de développeur</label>
+                <select id="developer_type" name="developer_type" data-testid="select-type">
+                    <option value="junior" {% if developer and developer.developer_type == 'junior' %}selected{% endif %}>Junior</option>
+                    <option value="mid" {% if developer and developer.developer_type == 'mid' %}selected{% endif %}>Intermédiaire</option>
+                    <option value="senior" {% if developer and developer.developer_type == 'senior' %}selected{% endif %}>Senior</option>
+                    <option value="student" {% if developer and developer.developer_type == 'student' %}selected{% endif %}>Étudiant</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" rows="4" placeholder="Parlez-nous de vous, vos projets, vos passions..." data-testid="textarea-bio">{{ developer.bio if developer else '' }}</textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="github_url">GitHub</label>
+                    <input type="url" id="github_url" name="github_url" value="{{ developer.github_url if developer else '' }}" placeholder="https://github.com/username" data-testid="input-github">
+                </div>
+                
+                <div class="form-group">
+                    <label for="linkedin_url">LinkedIn</label>
+                    <input type="url" id="linkedin_url" name="linkedin_url" value="{{ developer.linkedin_url if developer else '' }}" placeholder="https://linkedin.com/in/username" data-testid="input-linkedin">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="website_url">Site Web Personnel</label>
+                <input type="url" id="website_url" name="website_url" value="{{ developer.website_url if developer else '' }}" placeholder="https://votresite.com" data-testid="input-website">
+            </div>
+            
+            <div class="form-group">
+                <label for="avatar_file">Photo de profil</label>
+                {% if developer and developer.avatar_url %}
+                    <div class="current-avatar">
+                        <img src="{{ developer.avatar_url }}" alt="Avatar actuel" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+                    </div>
+                {% endif %}
+                <input type="file" id="avatar_file" name="avatar_file" accept="image/*" data-testid="input-avatar">
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('user_profile') }}" class="btn btn-outline">Annuler</a>
+                <button type="submit" class="btn btn-primary" data-testid="button-save">
+                    {% if developer %}Mettre à jour{% else %}Créer mon profil{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

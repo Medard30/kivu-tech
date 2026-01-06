@@ -1,0 +1,74 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Opportunités{% endblock %}
+{% block page_title %}Gérer les opportunités{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <a href="{{ url_for('admin_opportunity_new') }}" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Nouvelle opportunité
+    </a>
+</div>
+
+<div class="data-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Deadline</th>
+                <th>Statut</th>
+                <th>Vérifié</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for opp in opportunities %}
+            <tr>
+                <td>
+                    <div class="item-title">{{ opp.title }}</div>
+                    <div class="item-subtitle">{{ opp.location }}</div>
+                </td>
+                <td><span class="badge badge-{{ opp.category }}">{{ opp.category }}</span></td>
+                <td>{{ opp.deadline }}</td>
+                <td>
+                    {% if opp.published %}
+                        <span class="status status-published">Publié</span>
+                    {% else %}
+                        <span class="status status-draft">Brouillon</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if opp.verified %}
+                        <span class="verified-badge" title="Vérifié par Ubuntu Initiative">✓</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <a href="{{ url_for('admin_opportunity_edit', id=opp.id) }}" class="btn btn-sm btn-secondary">Modifier</a>
+                    {% if opp.published %}
+                        <form method="POST" action="{{ url_for('admin_opportunity_unpublish', id=opp.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-warning">Dépublier</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('admin_opportunity_publish', id=opp.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-success">Publier</button>
+                        </form>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('admin_opportunity_delete', id=opp.id) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette opportunité ?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty-state">Aucune opportunité trouvée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

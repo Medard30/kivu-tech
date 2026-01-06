@@ -1,0 +1,142 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if topic %}Modifier{% else %}Nouveau{% endif %} Sujet{% endblock %}
+{% block page_title %}{% if topic %}Modifier le sujet{% else %}Nouveau sujet{% endif %}{% endblock %}
+
+{% block content %}
+<div class="hierarchy-nav">
+    <a href="{{ url_for('admin_courses_list') }}" class="hierarchy-label">Domaine</a>
+    <span class="hierarchy-arrow">→</span>
+    <a href="{{ url_for('admin_courses_list') }}" class="hierarchy-label">Cours</a>
+    <span class="hierarchy-arrow">→</span>
+    <span class="hierarchy-label active">Sujet</span>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="redirect_domain" value="{{ preselected_domain }}">
+        <input type="hidden" name="redirect_course" value="{{ preselected_course }}">
+        
+        {% if preselected_subcategory_id %}
+        <div class="context-info">
+            <strong>Domaine:</strong> {{ preselected_domain_name }}<br>
+            <strong>Cours:</strong> {{ preselected_course_name }}
+            <input type="hidden" name="subcategory_id" value="{{ preselected_subcategory_id }}">
+        </div>
+        {% else %}
+        <div class="form-group">
+            <label for="domain-select">Domaine</label>
+            <select id="domain-select" required onchange="updateCourseDropdown()">
+                <option value="">-- Sélectionner un domaine --</option>
+                {% for domain in domains %}
+                <option value="{{ domain.key }}" {% if preselected_domain == domain.key %}selected{% endif %}>{{ domain.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="subcategory_id">Cours</label>
+            <select id="subcategory_id" name="subcategory_id" required>
+                <option value="">-- Sélectionner un cours --</option>
+                {% for subcat in subcategories %}
+                <option value="{{ subcat.id }}" data-domain="{{ subcat.category_key }}" {% if topic and topic.subcategory_id == subcat.id %}selected{% endif %}>
+                    {{ subcat.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        
+        <div class="form-group">
+            <label for="name">Titre du sujet</label>
+            <input type="text" id="name" name="name" value="{{ topic.name if topic else '' }}" required
+                   placeholder="ex: Introduction aux équations, Variables et types">
+        </div>
+        
+        <div class="form-group">
+            <label for="slug">Slug (identifiant URL)</label>
+            <input type="text" id="slug" name="slug" value="{{ topic.slug if topic else '' }}" required
+                   placeholder="ex: intro-equations, variables-types" pattern="[a-z0-9_-]+" 
+                   title="Lettres minuscules, chiffres, tirets et underscores uniquement">
+            <small>Généré automatiquement à partir du titre</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="video_url">URL de la vidéo (YouTube)</label>
+            <input type="url" id="video_url" name="video_url" value="{{ topic.video_url if topic else '' }}"
+                   placeholder="https://www.youtube.com/watch?v=...">
+            <small>Lien vers la vidéo YouTube pour ce sujet</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Contenu / Description</label>
+            <textarea id="content" name="content" rows="6"
+                      placeholder="Contenu détaillé du sujet, explications, exemples...">{{ topic.content if topic else '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="order_num">Ordre d'affichage</label>
+            <input type="number" id="order_num" name="order_num" value="{{ topic.order_num if topic else 0 }}" min="0">
+            <small>Les sujets avec un ordre plus petit apparaissent en premier</small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                {% if topic %}Mettre à jour{% else %}Créer{% endif %}
+            </button>
+            {% if preselected_domain and preselected_course %}
+            <a href="{{ url_for('admin_course_topics_list') }}?domain={{ preselected_domain }}&course={{ preselected_course }}" class="btn btn-secondary">Annuler</a>
+            {% else %}
+            <a href="{{ url_for('admin_course_topics_list') }}" class="btn btn-secondary">Annuler</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<script>
+const allCourses = {{ all_courses_json|safe }};
+
+function updateCourseDropdown() {
+    const domainSelect = document.getElementById('domain-select');
+    const courseSelect = document.getElementById('subcategory_id');
+    const domain = domainSelect.value;
+    
+    courseSelect.innerHTML = '<option value="">-- Sélectionner un cours --</option>';
+    
+    if (domain && allCourses[domain]) {
+        allCourses[domain].forEach(function(course) {
+            const option = document.createElement('option');
+            option.value = course.id;
+            option.textContent = course.name;
+            courseSelect.appendChild(option);
+        });
+    }
+}
+
+document.getElementById('name').addEventListener('input', function() {
+    const slugField = document.getElementById('slug');
+    if (!slugField.value || slugField.dataset.autoGenerated === 'true') {
+        slugField.value = this.value
+            .toLowerCase()
+            .replace(/[àáâãäå]/g, 'a')
+            .replace(/[èéêë]/g, 'e')
+            .replace(/[ìíîï]/g, 'i')
+            .replace(/[òóôõö]/g, 'o')
+            .replace(/[ùúûü]/g, 'u')
+            .replace(/[ç]/g, 'c')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+        slugField.dataset.autoGenerated = 'true';
+    }
+});
+
+document.getElementById('slug').addEventListener('input', function() {
+    this.dataset.autoGenerated = 'false';
+});
+
+{% if not preselected_subcategory_id %}
+document.addEventListener('DOMContentLoaded', updateCourseDropdown);
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" class="{{ theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kivu Tech{% endblock %}</title>
+    <meta name="description" content="{% block description %}Kivu Tech - Développeur, Connecteur de Jeunes et Éducateur depuis Bukavu, Afrique de l'Est{% endblock %}">
+    <meta name="keywords" content="Kivu Tech, développeur, opportunités, bourses, fellowships, programmation, mathématiques, Bukavu, Afrique">
+    <meta property="og:title" content="{% block og_title %}Kivu Tech{% endblock %}">
+    <meta property="og:description" content="Connecter les jeunes au savoir, aux opportunités et aux compétences.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=18">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <div class="nav-primary">
+                <a href="/" class="logo" data-testid="link-home">
+                    <div class="logo-icon">
+                        <span class="logo-code">&lt;/&gt;</span>
+                    </div>
+                    <span class="logo-text">Kivu<span>Tech</span></span>
+                </a>
+                
+                <button class="mobile-menu-btn" aria-label="Menu" data-testid="button-mobile-menu" onclick="toggleMobileMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                
+                <ul class="nav-links">
+                    <li><a href="/" class="{% if request.path == '/' %}active{% endif %}" data-testid="nav-home">{{ t('nav_home') }}</a></li>
+                    <li><a href="/about" class="{% if request.path == '/about' %}active{% endif %}" data-testid="nav-about">{{ t('nav_about') }}</a></li>
+                    <li><a href="/portfolio" class="{% if request.path == '/portfolio' %}active{% endif %}" data-testid="nav-portfolio">{{ t('nav_portfolio') }}</a></li>
+                    <li><a href="/opportunities" class="{% if '/opportunities' in request.path %}active{% endif %}" data-testid="nav-opportunities">{{ t('nav_opportunities') }}</a></li>
+                    <li><a href="/learn" class="{% if '/learn' in request.path %}active{% endif %}" data-testid="nav-learn">{{ t('nav_learn') }}</a></li>
+                    <li><a href="/blog" class="{% if '/blog' in request.path %}active{% endif %}" data-testid="nav-blog">{{ t('nav_blog') }}</a></li>
+                    <li><a href="/developers" class="{% if request.path == '/developers' %}active{% endif %}" data-testid="nav-developers">{{ t('nav_developers') if t('nav_developers') != 'nav_developers' else 'Développeurs' }}</a></li>
+                    <li><a href="/contact" class="{% if request.path == '/contact' %}active{% endif %}" data-testid="nav-contact">{{ t('nav_contact') }}</a></li>
+                </ul>
+                
+                <div class="nav-controls">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('forum') }}" class="nav-icon-link" title="Forum" data-testid="nav-forum">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        </a>
+                        <a href="{{ url_for('messages_inbox') }}" class="nav-icon-link {% if unread_messages > 0 %}has-badge{% endif %}" title="Messages" data-testid="nav-messages">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                            {% if unread_messages > 0 %}<span class="badge-count">{{ unread_messages }}</span>{% endif %}
+                        </a>
+                        <div class="user-dropdown" data-testid="dropdown-user">
+                            <button class="user-dropdown-btn" onclick="toggleUserDropdown()">
+                                {% if current_user.avatar_url %}
+                                    <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}" class="user-avatar-nav">
+                                {% else %}
+                                    <span class="user-avatar-placeholder">{{ current_user.name[0] }}</span>
+                                {% endif %}
+                                <span class="user-name">{{ current_user.name }}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                            <div class="user-dropdown-menu" id="userDropdown">
+                                <a href="{{ url_for('user_profile') }}" class="dropdown-item" data-testid="link-profile">Mon Profil</a>
+                                <a href="{{ url_for('favorites') }}" class="dropdown-item" data-testid="link-favorites">Mes Favoris</a>
+                                <a href="{{ url_for('developer_edit') }}" class="dropdown-item" data-testid="link-edit-profile">Profil Développeur</a>
+                                <hr class="dropdown-divider">
+                                <a href="{{ url_for('user_logout') }}" class="dropdown-item text-danger" data-testid="button-logout">Déconnexion</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('forum') }}" class="nav-icon-link" title="Forum" data-testid="nav-forum">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        </a>
+                    {% endif %}
+                    <div class="nav-divider hidden md:block"></div>
+                    <div class="lang-dropdown" data-testid="dropdown-language">
+                        <button class="lang-dropdown-btn" onclick="toggleLangDropdown()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            <span>{{ lang|upper }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="lang-dropdown-menu" id="langDropdown">
+                            <button class="lang-dropdown-item {% if lang == 'fr' %}active{% endif %}" onclick="setLang('fr')" data-testid="button-lang-fr">
+                                <span>Français</span>
+                                <span class="lang-code">FR</span>
+                            </button>
+                            <button class="lang-dropdown-item {% if lang == 'en' %}active{% endif %}" onclick="setLang('en')" data-testid="button-lang-en">
+                                <span>English</span>
+                                <span class="lang-code">EN</span>
+                            </button>
+                            <button class="lang-dropdown-item {% if lang == 'sw' %}active{% endif %}" onclick="setLang('sw')" data-testid="button-lang-sw">
+                                <span>Kiswahili</span>
+                                <span class="lang-code">SW</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="theme-btn" onclick="toggleTheme()" data-testid="button-theme">
+                        {% if theme == 'dark' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                        {% else %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        {% endif %}
+                    </button>
+                </div>
+            </div>
+            
+        </div>
+    </nav>
+
+    <nav class="mobile-nav" id="mobileNav">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">{{ t('nav_home') }}</a>
+        <a href="/about" class="{% if request.path == '/about' %}active{% endif %}">{{ t('nav_about') }}</a>
+        <a href="/portfolio" class="{% if request.path == '/portfolio' %}active{% endif %}">{{ t('nav_portfolio') }}</a>
+        <a href="/opportunities" class="{% if '/opportunities' in request.path %}active{% endif %}">{{ t('nav_opportunities') }}</a>
+        <a href="/learn" class="{% if '/learn' in request.path %}active{% endif %}">{{ t('nav_learn') }}</a>
+        <a href="/blog" class="{% if '/blog' in request.path %}active{% endif %}">{{ t('nav_blog') }}</a>
+        <a href="/developers" class="{% if request.path == '/developers' %}active{% endif %}">{{ t('nav_developers') if t('nav_developers') != 'nav_developers' else 'Développeurs' }}</a>
+        <a href="/forum" class="{% if '/forum' in request.path %}active{% endif %}">Forum</a>
+        <a href="/contact" class="{% if request.path == '/contact' %}active{% endif %}">{{ t('nav_contact') }}</a>
+        {% if current_user.is_authenticated %}
+            <hr>
+            <a href="{{ url_for('user_profile') }}">Mon Profil</a>
+            <a href="{{ url_for('messages_inbox') }}">Messages{% if unread_messages > 0 %} ({{ unread_messages }}){% endif %}</a>
+            <a href="{{ url_for('user_logout') }}" class="text-danger">Déconnexion</a>
+        {% else %}
+            <hr>
+            <a href="{{ url_for('user_login') }}">Connexion</a>
+            <a href="{{ url_for('user_register') }}">S'inscrire</a>
+        {% endif %}
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container" style="padding-top: 1rem;">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" data-testid="alert-{{ category }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                {% if category == 'success' %}
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                                {% else %}
+                                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                                {% endif %}
+                            </svg>
+                            <p>{{ message }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content container">
+            <div class="footer-grid-new">
+                <div class="footer-brand">
+                    <a href="/" class="footer-logo">
+                        <div class="logo-icon">
+                            <span class="logo-code">&lt;/&gt;</span>
+                        </div>
+                        <span>Kivu<span style="color: hsl(var(--primary));">Tech</span></span>
+                    </a>
+                    <p class="footer-description">{{ t('footer_text') }}</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h3>{{ t('quick_links') if t('quick_links') != 'quick_links' else 'LIENS RAPIDES' }}</h3>
+                    <ul>
+                        <li><a href="/about">{{ t('nav_about') }}</a></li>
+                        <li><a href="/portfolio">{{ t('nav_portfolio') }}</a></li>
+                        <li><a href="/opportunities">{{ t('nav_opportunities') }}</a></li>
+                        <li><a href="/learn">{{ t('nav_learn') }}</a></li>
+                        <li><a href="/blog">{{ t('nav_blog') }}</a></li>
+                        <li><a href="/contact">{{ t('nav_contact') }}</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-connect">
+                    <h3>{{ t('connect') if t('connect') != 'connect' else 'CONNECTER' }}</h3>
+                    <div class="footer-social-icons">
+                        <a href="https://github.com" target="_blank" aria-label="GitHub" data-testid="link-github" class="social-icon-box">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        </a>
+                        <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn" data-testid="link-linkedin" class="social-icon-box">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                        <a href="https://twitter.com" target="_blank" aria-label="Twitter" data-testid="link-twitter" class="social-icon-box">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="mailto:contact@kivutech.com" aria-label="Email" data-testid="link-email" class="social-icon-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container footer-bottom-content">
+                <p>&copy; {{ now().year if now else 2026 }} Kivu Tech. {{ t('all_rights') if t('all_rights') != 'all_rights' else 'Tous droits réservés.' }}</p>
+                <p>{{ t('made_with_love') if t('made_with_love') != 'made_with_love' else 'Fait avec amour en Afrique de l\'Est' }} <span class="heart">&#10084;</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=10"></script>
+</body>
+</html>

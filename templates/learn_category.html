@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category_data.name }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/learn">{{ t('nav_learn') }}</a>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <span>{{ category_data.name }}</span>
+        </nav>
+        <h1>{{ category_data.name }}</h1>
+        <p>{{ t('select_subcategory') if t('select_subcategory') != 'select_subcategory' else 'Sélectionnez une matière pour commencer' }}</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="grid grid-3">
+            {% for subcat_key, subcat in category_data.subcategories.items() %}
+            <a href="/learn/{{ category }}/{{ subcat_key }}" class="card subcategory-card" data-testid="card-subcategory-{{ subcat_key }}">
+                <div class="card-content">
+                    <div class="subcategory-icon icon-{{ subcat_key }}">
+                        {% if subcat_key == 'algebra1' %}
+                        <span class="math-symbol">x</span>
+                        {% elif subcat_key == 'algebra2' %}
+                        <span class="math-symbol">x<sup>2</sup></span>
+                        {% elif subcat_key == 'trigonometry' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M3 20L12 4L21 20"/><path d="M7.5 14h9"/></svg>
+                        {% elif subcat_key == 'calculus' %}
+                        <span class="math-symbol integral">∫</span>
+                        {% elif subcat_key == 'python' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                        {% elif subcat_key == 'javascript' %}
+                        <span class="code-symbol">JS</span>
+                        {% elif subcat_key == 'web' %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        {% else %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        {% endif %}
+                    </div>
+                    <h3 class="card-title">{{ subcat.name }}</h3>
+                    <p class="card-description">{{ subcat.description }}</p>
+                    <div class="card-meta">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            {{ subcat.topics|length }} {{ t('topics') if t('topics') != 'topics' else 'sujets' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-arrow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<style>
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+.breadcrumb a {
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+.breadcrumb a:hover {
+    color: var(--primary);
+}
+.breadcrumb svg {
+    color: var(--text-tertiary);
+}
+.breadcrumb span {
+    color: var(--text-primary);
+}
+.subcategory-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.subcategory-card:hover {
+    transform: translateY(-2px);
+}
+.subcategory-icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    margin-bottom: 1rem;
+}
+.math-symbol {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-style: italic;
+}
+.math-symbol sup {
+    font-size: 0.9rem;
+}
+.math-symbol.integral {
+    font-size: 2.25rem;
+    font-style: normal;
+}
+.code-symbol {
+    font-family: 'Courier New', monospace;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.icon-algebra1 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+.icon-algebra2 {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+.icon-trigonometry {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+.icon-calculus {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+}
+.icon-python {
+    background: linear-gradient(135deg, #3776ab 0%, #ffd43b 100%);
+    color: white;
+}
+.icon-javascript {
+    background: linear-gradient(135deg, #f7df1e 0%, #f0db4f 100%);
+    color: #323330;
+}
+.icon-web {
+    background: linear-gradient(135deg, #e44d26 0%, #f16529 100%);
+    color: white;
+}
+.card-arrow {
+    color: var(--text-tertiary);
+    transition: transform 0.2s ease;
+}
+.subcategory-card:hover .card-arrow {
+    transform: translateX(4px);
+    color: var(--primary);
+}
+</style>
+{% endblock %}

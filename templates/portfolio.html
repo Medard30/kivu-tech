@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('nav_portfolio') }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="portfolio-hero">
+    <div class="container">
+        <div class="portfolio-hero-content">
+            <div class="page-badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>{{ t('portfolio_badge') if t('portfolio_badge') != 'portfolio_badge' else 'Projets & Réalisations' }}</span>
+            </div>
+            <h1>Portfolio</h1>
+            <p class="portfolio-subtitle">{{ t('portfolio_subtitle') if t('portfolio_subtitle') != 'portfolio_subtitle' else 'Projets développés pour apprendre, inspirer et servir.' }}</p>
+            
+            <!-- Stats -->
+            <div class="portfolio-stats">
+                <div class="portfolio-stat">
+                    <span class="portfolio-stat-value">{{ projects|length }}</span>
+                    <span class="portfolio-stat-label">{{ t('projects') if t('projects') != 'projects' else 'Projets' }}</span>
+                </div>
+                <div class="portfolio-stat">
+                    <span class="portfolio-stat-value">{{ all_technologies|length }}</span>
+                    <span class="portfolio-stat-label">{{ t('technologies') if t('technologies') != 'technologies' else 'Technologies' }}</span>
+                </div>
+                <div class="portfolio-stat">
+                    <span class="portfolio-stat-value">1000+</span>
+                    <span class="portfolio-stat-label">{{ t('users_impacted') if t('users_impacted') != 'users_impacted' else 'Utilisateurs' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<section class="section portfolio-filters-section">
+    <div class="container">
+        <div class="portfolio-filters" data-testid="portfolio-filters">
+            <button class="filter-btn active" data-filter="all" data-testid="filter-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                {{ t('all') if t('all') != 'all' else 'Tous' }}
+            </button>
+            {% for tech in all_technologies[:8] %}
+            <button class="filter-btn" data-filter="{{ tech|lower|replace(' ', '-') }}" data-testid="filter-{{ tech|lower|replace(' ', '-') }}">
+                {{ tech }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Projects Grid -->
+<section class="section portfolio-grid-section">
+    <div class="container">
+        <div class="portfolio-grid" data-testid="portfolio-grid">
+            {% for project in projects %}
+            <div class="portfolio-card" data-technologies="{{ project.technologies|lower if project.technologies else '' }}" data-testid="card-project-{{ project.id }}">
+                <div class="portfolio-card-image">
+                    {% if project.image_url %}
+                    <img src="{{ project.image_url }}" alt="{{ project.title }}" loading="lazy">
+                    {% else %}
+                    <div class="portfolio-card-placeholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    {% endif %}
+                    {% if project.featured %}
+                    <span class="portfolio-featured-badge">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        {{ t('featured') if t('featured') != 'featured' else 'En vedette' }}
+                    </span>
+                    {% endif %}
+                    <div class="portfolio-card-overlay">
+                        <button class="btn btn-primary btn-sm portfolio-view-btn" onclick="openProjectModal({{ project.id }})" data-testid="button-details-{{ project.id }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            {{ t('view_details') if t('view_details') != 'view_details' else 'Voir détails' }}
+                        </button>
+                    </div>
+                </div>
+                <div class="portfolio-card-content">
+                    <h3 class="portfolio-card-title">{{ project.title }}</h3>
+                    <p class="portfolio-card-description">{{ project.description[:100] }}{% if project.description|length > 100 %}...{% endif %}</p>
+                    <div class="portfolio-card-stack">
+                        {% for tech in project.tech_stack[:4] %}
+                        <span class="tech-badge">{{ tech }}</span>
+                        {% endfor %}
+                        {% if project.tech_stack|length > 4 %}
+                        <span class="tech-badge tech-badge-more">+{{ project.tech_stack|length - 4 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="portfolio-card-footer">
+                    {% if project.demo_url %}
+                    <a href="{{ project.demo_url }}" target="_blank" class="portfolio-link" data-testid="button-demo-{{ project.id }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        Démo
+                    </a>
+                    {% endif %}
+                    {% if project.github_url %}
+                    <a href="{{ project.github_url }}" target="_blank" class="portfolio-link" data-testid="button-github-{{ project.id }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        Code
+                    </a>
+                    {% endif %}
+                    <button class="portfolio-link portfolio-link-details" onclick="openProjectModal({{ project.id }})" data-testid="button-more-{{ project.id }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                        Plus
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if not projects %}
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <h3>{{ t('no_projects') if t('no_projects') != 'no_projects' else 'Aucun projet pour le moment' }}</h3>
+            <p>{{ t('projects_coming') if t('projects_coming') != 'projects_coming' else 'De nouveaux projets seront bientôt ajoutés.' }}</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section class="section section-bg skills-section">
+    <div class="container">
+        <div class="section-header text-center">
+            <p class="section-label">{{ t('technical_skills') if t('technical_skills') != 'technical_skills' else 'Compétences Techniques' }}</p>
+            <h2 class="section-title">{{ t('skills_title') if t('skills_title') != 'skills_title' else 'Technologies Maîtrisées' }}</h2>
+        </div>
+        
+        <div class="skills-grid">
+            <div class="skill-category">
+                <h3 class="skill-category-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    {{ t('languages') if t('languages') != 'languages' else 'Langages' }}
+                </h3>
+                <div class="skill-badges">
+                    <span class="skill-badge skill-badge-python">Python</span>
+                    <span class="skill-badge skill-badge-js">JavaScript</span>
+                    <span class="skill-badge skill-badge-html">HTML5</span>
+                    <span class="skill-badge skill-badge-css">CSS3</span>
+                    <span class="skill-badge skill-badge-sql">SQL</span>
+                </div>
+            </div>
+            
+            <div class="skill-category">
+                <h3 class="skill-category-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                    {{ t('frameworks') if t('frameworks') != 'frameworks' else 'Frameworks' }}
+                </h3>
+                <div class="skill-badges">
+                    <span class="skill-badge skill-badge-flask">Flask</span>
+                    <span class="skill-badge skill-badge-django">Django</span>
+                    <span class="skill-badge skill-badge-react">React</span>
+                    <span class="skill-badge skill-badge-bootstrap">Bootstrap</span>
+                    <span class="skill-badge skill-badge-tailwind">Tailwind CSS</span>
+                </div>
+            </div>
+            
+            <div class="skill-category">
+                <h3 class="skill-category-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/></svg>
+                    {{ t('tools') if t('tools') != 'tools' else 'Outils' }}
+                </h3>
+                <div class="skill-badges">
+                    <span class="skill-badge skill-badge-git">Git</span>
+                    <span class="skill-badge skill-badge-github">GitHub</span>
+                    <span class="skill-badge skill-badge-vscode">VS Code</span>
+                    <span class="skill-badge skill-badge-figma">Figma</span>
+                    <span class="skill-badge skill-badge-linux">Linux</span>
+                </div>
+            </div>
+            
+            <div class="skill-category">
+                <h3 class="skill-category-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    {{ t('databases') if t('databases') != 'databases' else 'Bases de Données' }}
+                </h3>
+                <div class="skill-badges">
+                    <span class="skill-badge skill-badge-sqlite">SQLite</span>
+                    <span class="skill-badge skill-badge-postgres">PostgreSQL</span>
+                    <span class="skill-badge skill-badge-mysql">MySQL</span>
+                    <span class="skill-badge skill-badge-firebase">Firebase</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Project Modal -->
+<div id="projectModal" class="project-modal" data-testid="project-modal">
+    <div class="project-modal-backdrop" onclick="closeProjectModal()"></div>
+    <div class="project-modal-content">
+        <button class="project-modal-close" onclick="closeProjectModal()" data-testid="button-modal-close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div id="modalBody" class="project-modal-body">
+            <!-- Content loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Project Data for JavaScript -->
+<script>
+const projectsData = {
+    {% for project in projects %}
+    {{ project.id }}: {
+        id: {{ project.id }},
+        title: "{{ project.title|e }}",
+        description: "{{ project.description|e }}",
+        problem: "{{ project.problem|e if project.problem else '' }}",
+        solution: "{{ project.solution|e if project.solution else '' }}",
+        technologies: "{{ project.technologies|e if project.technologies else '' }}",
+        impact: "{{ project.impact|e if project.impact else '' }}",
+        image_url: "{{ project.image_url if project.image_url else '' }}",
+        demo_url: "{{ project.demo_url if project.demo_url else '' }}",
+        github_url: "{{ project.github_url if project.github_url else '' }}",
+        featured: {{ 'true' if project.featured else 'false' }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+};
+
+function openProjectModal(projectId) {
+    const project = projectsData[projectId];
+    if (!project) return;
+    
+    const techBadges = project.technologies.split(',').map(t => t.trim()).filter(t => t).map(t => 
+        `<span class="tech-badge">${t}</span>`
+    ).join('');
+    
+    const modalBody = document.getElementById('modalBody');
+    modalBody.innerHTML = `
+        <div class="project-modal-header">
+            ${project.image_url ? 
+                `<img src="${project.image_url}" alt="${project.title}" class="project-modal-image">` :
+                `<div class="project-modal-placeholder">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>`
+            }
+        </div>
+        <div class="project-modal-info">
+            <h2>${project.title}</h2>
+            ${project.featured ? '<span class="badge badge-success">En vedette</span>' : ''}
+            <p class="project-modal-description">${project.description}</p>
+            
+            <div class="project-modal-tech">
+                <h4>Technologies</h4>
+                <div class="portfolio-card-stack">${techBadges}</div>
+            </div>
+            
+            ${project.problem ? `
+            <div class="project-modal-section">
+                <h4>Le Problème</h4>
+                <p>${project.problem}</p>
+            </div>
+            ` : ''}
+            
+            ${project.solution ? `
+            <div class="project-modal-section">
+                <h4>La Solution</h4>
+                <p>${project.solution}</p>
+            </div>
+            ` : ''}
+            
+            ${project.impact ? `
+            <div class="project-modal-section">
+                <h4>Impact & Résultats</h4>
+                <p>${project.impact}</p>
+            </div>
+            ` : ''}
+            
+            <div class="project-modal-actions">
+                ${project.demo_url ? `
+                <a href="${project.demo_url}" target="_blank" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    Voir la Démo
+                </a>
+                ` : ''}
+                ${project.github_url ? `
+                <a href="${project.github_url}" target="_blank" class="btn btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    Voir le Code
+                </a>
+                ` : ''}
+                <a href="/project/${project.id}" class="btn btn-ghost">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    Étude de Cas Complète
+                </a>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('projectModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeProjectModal() {
+    document.getElementById('projectModal').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeProjectModal();
+});
+
+// Filter functionality
+document.addEventListener('DOMContentLoaded', () => {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const projectCards = document.querySelectorAll('.portfolio-card');
+    
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+            
+            // Update active button
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // Filter projects
+            projectCards.forEach(card => {
+                const technologies = card.dataset.technologies || '';
+                if (filter === 'all' || technologies.includes(filter)) {
+                    card.style.display = '';
+                    card.style.animation = 'fadeIn 0.3s ease';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

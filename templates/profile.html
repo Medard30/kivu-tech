@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Mon Profil - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="container">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {% if current_user.avatar_url %}
+                    <img src="{{ current_user.avatar_url }}" alt="{{ current_user.name }}">
+                {% else %}
+                    <div class="avatar-placeholder">{{ current_user.name[0] }}</div>
+                {% endif %}
+            </div>
+            <div class="profile-info">
+                <h1>{{ current_user.name }}</h1>
+                <p class="profile-email">{{ current_user.email }}</p>
+                {% if developer %}
+                    <span class="badge badge-primary">Développeur</span>
+                    {% if developer.status == 'approved' %}
+                        <span class="badge badge-success">Approuvé</span>
+                    {% elif developer.status == 'submitted' %}
+                        <span class="badge badge-warning">En attente</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+            <div class="profile-actions">
+                <a href="{{ url_for('developer_edit') }}" class="btn btn-primary" data-testid="button-edit-profile">
+                    {% if developer %}Modifier mon profil{% else %}Créer mon profil développeur{% endif %}
+                </a>
+            </div>
+        </div>
+        
+        <div class="profile-sections">
+            <div class="profile-section">
+                <h2>Mes Favoris</h2>
+                
+                {% if favorite_opportunities or favorite_projects %}
+                    {% if favorite_opportunities %}
+                        <h3>Opportunités sauvegardées</h3>
+                        <div class="favorites-grid">
+                            {% for opp in favorite_opportunities %}
+                                <div class="favorite-card" data-testid="card-favorite-opportunity-{{ opp.id }}">
+                                    <h4>{{ opp.title }}</h4>
+                                    <p>{{ opp.description[:100] }}...</p>
+                                    <a href="{{ opp.apply_url }}" target="_blank" class="btn btn-sm">Voir</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    {% if favorite_projects %}
+                        <h3>Projets sauvegardés</h3>
+                        <div class="favorites-grid">
+                            {% for proj in favorite_projects %}
+                                <div class="favorite-card" data-testid="card-favorite-project-{{ proj.id }}">
+                                    <h4>{{ proj.title }}</h4>
+                                    <p>{{ proj.description[:100] }}...</p>
+                                    <a href="{{ url_for('project_detail', id=proj.id) }}" class="btn btn-sm">Voir</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="empty-state">Vous n'avez pas encore de favoris. Explorez les opportunités et projets pour en ajouter !</p>
+                {% endif %}
+                
+                <a href="{{ url_for('favorites') }}" class="btn btn-outline">Voir tous mes favoris</a>
+            </div>
+            
+            <div class="profile-section">
+                <h2>Liens rapides</h2>
+                <div class="quick-links">
+                    <a href="{{ url_for('messages_inbox') }}" class="quick-link" data-testid="link-messages">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        </span>
+                        <span>Messages{% if unread_messages > 0 %} ({{ unread_messages }}){% endif %}</span>
+                    </a>
+                    <a href="{{ url_for('forum') }}" class="quick-link" data-testid="link-forum">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </span>
+                        <span>Forum</span>
+                    </a>
+                    <a href="{{ url_for('developers') }}" class="quick-link" data-testid="link-developers">
+                        <span class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                        </span>
+                        <span>Communauté Dev</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

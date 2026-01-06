@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Contenu du site{% endblock %}
+{% block page_title %}Gérer le contenu du site{% endblock %}
+
+{% block content %}
+<form method="POST" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3>Section Hero (Page d'accueil)</h3>
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="hero_title_fr">Titre Hero (Français)</label>
+            <input type="text" id="hero_title_fr" name="hero_title_fr" value="{{ content.get('hero_title_fr', '') }}">
+        </div>
+        <div class="form-group">
+            <label for="hero_subtitle_fr">Sous-titre Hero (Français)</label>
+            <input type="text" id="hero_subtitle_fr" name="hero_subtitle_fr" value="{{ content.get('hero_subtitle_fr', '') }}">
+        </div>
+        <div class="form-group">
+            <label for="hero_title_en">Titre Hero (Anglais)</label>
+            <input type="text" id="hero_title_en" name="hero_title_en" value="{{ content.get('hero_title_en', '') }}">
+        </div>
+        <div class="form-group">
+            <label for="hero_subtitle_en">Sous-titre Hero (Anglais)</label>
+            <input type="text" id="hero_subtitle_en" name="hero_subtitle_en" value="{{ content.get('hero_subtitle_en', '') }}">
+        </div>
+        <div class="form-group">
+            <label for="hero_title_sw">Titre Hero (Swahili)</label>
+            <input type="text" id="hero_title_sw" name="hero_title_sw" value="{{ content.get('hero_title_sw', '') }}">
+        </div>
+        <div class="form-group">
+            <label for="hero_subtitle_sw">Sous-titre Hero (Swahili)</label>
+            <input type="text" id="hero_subtitle_sw" name="hero_subtitle_sw" value="{{ content.get('hero_subtitle_sw', '') }}">
+        </div>
+    </div>
+    
+    <h3>Métriques d'impact</h3>
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="metric_youth">Jeunes accompagnés</label>
+            <input type="text" id="metric_youth" name="metric_youth" value="{{ content.get('metric_youth', '500+') }}">
+        </div>
+        <div class="form-group">
+            <label for="metric_workshops">Ateliers organisés</label>
+            <input type="text" id="metric_workshops" name="metric_workshops" value="{{ content.get('metric_workshops', '25+') }}">
+        </div>
+        <div class="form-group">
+            <label for="metric_projects">Projets réalisés</label>
+            <input type="text" id="metric_projects" name="metric_projects" value="{{ content.get('metric_projects', '10+') }}">
+        </div>
+    </div>
+    
+    <h3>Paramètres</h3>
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label for="admin_email">Email administrateur (pour recevoir les propositions d'opportunités)</label>
+            <input type="email" id="admin_email" name="admin_email" value="{{ content.get('admin_email', 'admin@kivutech.com') }}">
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+    </div>
+</form>
+{% endblock %}

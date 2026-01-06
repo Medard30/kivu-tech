@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Conversation avec {{ other_user.name }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="conversation-page">
+    <div class="container">
+        <div class="conversation-header">
+            <a href="{{ url_for('messages_inbox') }}" class="back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </a>
+            <div class="conv-user">
+                {% if other_user.avatar_url %}
+                    <img src="{{ other_user.avatar_url }}" alt="{{ other_user.name }}">
+                {% else %}
+                    <div class="avatar-placeholder">{{ other_user.name[0] }}</div>
+                {% endif %}
+                <strong>{{ other_user.name }}</strong>
+            </div>
+        </div>
+        
+        <div class="messages-container">
+            {% for msg in conversation %}
+                <div class="message {% if msg.sender_id == current_user.id %}sent{% else %}received{% endif %}" data-testid="message-{{ msg.id }}">
+                    <p>{{ msg.content }}</p>
+                    <span class="time">{{ msg.created_at[11:16] }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <form method="POST" class="message-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="input-group">
+                <textarea name="content" rows="2" required placeholder="Votre message..." data-testid="textarea-message"></textarea>
+                <button type="submit" class="btn btn-primary" data-testid="button-send">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

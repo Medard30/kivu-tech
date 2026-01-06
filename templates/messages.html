@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Messages - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="messages-page">
+    <div class="container">
+        <div class="page-header">
+            <h1>Messages</h1>
+            <p>Vos conversations privées</p>
+        </div>
+        
+        {% if conversations %}
+            <div class="conversations-list">
+                {% for conv in conversations %}
+                    <a href="{{ url_for('messages_conversation', user_id=conv.other_user_id) }}" class="conversation-card {% if conv.unread_count > 0 %}unread{% endif %}" data-testid="conversation-{{ conv.other_user_id }}">
+                        <div class="conv-avatar">
+                            {% if conv.other_user_avatar %}
+                                <img src="{{ conv.other_user_avatar }}" alt="{{ conv.other_user_name }}">
+                            {% else %}
+                                <div class="avatar-placeholder">{{ conv.other_user_name[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="conv-content">
+                            <div class="conv-header">
+                                <strong>{{ conv.other_user_name }}</strong>
+                                <span class="time">{{ conv.last_message_time[:10] }}</span>
+                            </div>
+                            <p class="last-message">{{ conv.last_message[:50] }}{% if conv.last_message|length > 50 %}...{% endif %}</p>
+                        </div>
+                        {% if conv.unread_count > 0 %}
+                            <span class="unread-badge">{{ conv.unread_count }}</span>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state-large">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <h2>Aucun message</h2>
+                <p>Visitez le profil d'un développeur pour lui envoyer un message</p>
+                <a href="{{ url_for('developers') }}" class="btn btn-primary">Voir les développeurs</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

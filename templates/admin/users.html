@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Utilisateurs - Admin Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>Utilisateurs</h1>
+    <p>{{ users|length }} utilisateur(s) inscrit(s)</p>
+</div>
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Développeur</th>
+                <th>Inscrit le</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>
+                        <div class="user-cell">
+                            {% if user.avatar_url %}
+                                <img src="{{ user.avatar_url }}" alt="{{ user.name }}" class="user-avatar-sm">
+                            {% endif %}
+                            {{ user.name }}
+                        </div>
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        {% if user.is_developer %}
+                            <span class="badge badge-success">Oui</span>
+                        {% else %}
+                            <span class="badge badge-secondary">Non</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.created_at[:10] if user.created_at else 'N/A' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('nav_blog') }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header-with-animation">
+            <div>
+                <div class="page-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <span>{{ t('blog_badge') if t('blog_badge') != 'blog_badge' else 'Articles & Réflexions' }}</span>
+                </div>
+                <h1>{{ t('nav_blog') }}</h1>
+                <p>{{ t('blog_description') if t('blog_description') != 'blog_description' else 'Réflexions sur la technologie, le leadership des jeunes et les opportunités' }}</p>
+            </div>
+            <div class="page-header-animation">
+                <lottie-player 
+                    src="{{ url_for('static', filename='images/book-animation.json') }}"
+                    background="transparent"
+                    speed="0.8"
+                    loop
+                    autoplay>
+                </lottie-player>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="filters">
+            <div class="search-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <form method="GET" id="searchForm">
+                    <input type="text" name="search" value="{{ search }}" placeholder="{{ t('search_placeholder') }}" class="search-input" data-testid="input-search">
+                    <input type="hidden" name="category" value="{{ category }}">
+                </form>
+            </div>
+            <div class="filter-buttons">
+                <a href="/blog" class="filter-btn {% if category == 'all' or not category %}active{% endif %}" data-testid="filter-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    {{ t('filter_all') }}
+                </a>
+                <a href="/blog?category=technology" class="filter-btn {% if category == 'technology' %}active{% endif %}" data-testid="filter-technology">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    Technology
+                </a>
+                <a href="/blog?category=opportunities" class="filter-btn {% if category == 'opportunities' %}active{% endif %}" data-testid="filter-opportunities">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Opportunities
+                </a>
+                <a href="/blog?category=youth-leadership" class="filter-btn {% if category == 'youth-leadership' %}active{% endif %}" data-testid="filter-youth">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Youth Leadership
+                </a>
+            </div>
+        </div>
+
+        {% if posts %}
+        <div class="grid grid-3">
+            {% for post in posts %}
+            <a href="/blog/{{ post.slug }}" class="card" data-testid="card-post-{{ post.id }}">
+                <div class="card-image card-image-lottie">
+                    <lottie-player 
+                        src="{{ url_for('static', filename='images/book-animation.json') }}"
+                        background="transparent"
+                        speed="1"
+                        loop
+                        autoplay>
+                    </lottie-player>
+                </div>
+                <div class="card-content">
+                    <div class="flex gap-2" style="margin-bottom: 0.75rem;">
+                        <span class="badge">{{ t(post.category) if t(post.category) != post.category else post.category }}</span>
+                    </div>
+                    <h3 class="card-title">{{ post.title }}</h3>
+                    <p class="card-description">{{ post.excerpt }}</p>
+                    <div class="card-meta" style="margin-top: 1rem;">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            {{ post.read_time }} min
+                        </span>
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            {{ post.published_at }}
+                        </span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <h3>{{ t('no_posts') if t('no_posts') != 'no_posts' else 'Aucun article trouvé' }}</h3>
+            <p>{{ t('no_posts_desc') if t('no_posts_desc') != 'no_posts_desc' else 'Essayez de modifier vos filtres ou revenez plus tard.' }}</p>
+            <a href="/blog" class="btn btn-primary">{{ t('view_all') }}</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

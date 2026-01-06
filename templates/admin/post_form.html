@@ -1,0 +1,79 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Modifier' if post else 'Nouvel' }} article{% endblock %}
+{% block page_title %}{{ 'Modifier' if post else 'Nouvel' }} article{% endblock %}
+
+{% block content %}
+<form method="POST" class="admin-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label for="title">Titre *</label>
+            <input type="text" id="title" name="title" value="{{ post.title if post else '' }}" required>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="slug">Slug (URL) *</label>
+            <input type="text" id="slug" name="slug" value="{{ post.slug if post else '' }}" required placeholder="mon-article-de-blog">
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="excerpt">Résumé</label>
+            <textarea id="excerpt" name="excerpt" rows="2">{{ post.excerpt if post else '' }}</textarea>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="content">Contenu *</label>
+            <textarea id="content" name="content" rows="15" required>{{ post.content if post else '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Catégorie</label>
+            <select id="category" name="category">
+                <option value="technology" {% if post and post.category == 'technology' %}selected{% endif %}>Technologie</option>
+                <option value="opportunities" {% if post and post.category == 'opportunities' %}selected{% endif %}>Opportunités</option>
+                <option value="youth-leadership" {% if post and post.category == 'youth-leadership' %}selected{% endif %}>Leadership jeunesse</option>
+                <option value="personal-growth" {% if post and post.category == 'personal-growth' %}selected{% endif %}>Développement personnel</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="read_time">Temps de lecture (min)</label>
+            <input type="number" id="read_time" name="read_time" value="{{ post.read_time if post else 5 }}" min="1">
+        </div>
+        
+        <div class="form-group">
+            <label for="image_file">Télécharger une image</label>
+            <input type="file" id="image_file" name="image_file" accept="image/*">
+            {% if post and post.image_url %}
+            <p class="form-hint">Image actuelle : {{ post.image_url }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="image_url">Ou URL de l'image (externe)</label>
+            <input type="text" id="image_url" name="image_url" value="{{ post.image_url if post else '' }}" placeholder="https://...">
+            <p class="form-hint">L'image téléchargée sera utilisée en priorité</p>
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="featured" value="1" {% if post and post.featured %}checked{% endif %}>
+                En vedette
+            </label>
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="published" value="1" {% if post and post.published %}checked{% endif %}>
+                Publier
+            </label>
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <a href="{{ url_for('admin_blog') }}" class="btn btn-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ 'Enregistrer' if post else 'Créer' }}</button>
+    </div>
+</form>
+{% endblock %}

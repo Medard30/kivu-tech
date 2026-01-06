@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ 'Modifier' if opportunity else 'Nouvelle' }} opportunité{% endblock %}
+{% block page_title %}{{ 'Modifier' if opportunity else 'Nouvelle' }} opportunité{% endblock %}
+
+{% block content %}
+<form method="POST" class="admin-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label for="title">Titre *</label>
+            <input type="text" id="title" name="title" value="{{ opportunity.title if opportunity else '' }}" required>
+        </div>
+        
+        <div class="form-group full-width">
+            <label for="description">Description *</label>
+            <textarea id="description" name="description" rows="4" required>{{ opportunity.description if opportunity else '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Catégorie *</label>
+            <select id="category" name="category" required>
+                <option value="scholarship" {% if opportunity and opportunity.category == 'scholarship' %}selected{% endif %}>Bourse</option>
+                <option value="fellowship" {% if opportunity and opportunity.category == 'fellowship' %}selected{% endif %}>Fellowship</option>
+                <option value="program" {% if opportunity and opportunity.category == 'program' %}selected{% endif %}>Programme</option>
+                <option value="internship" {% if opportunity and opportunity.category == 'internship' %}selected{% endif %}>Stage</option>
+                <option value="hackathon" {% if opportunity and opportunity.category == 'hackathon' %}selected{% endif %}>Hackathon</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="deadline">Date limite (AAAA-MM-JJ ou "Rolling")</label>
+            <input type="text" id="deadline" name="deadline" value="{{ opportunity.deadline if opportunity else 'Rolling' }}" placeholder="2026-12-31 ou Rolling">
+        </div>
+        
+        <div class="form-group">
+            <label for="location">Lieu</label>
+            <input type="text" id="location" name="location" value="{{ opportunity.location if opportunity else '' }}" placeholder="Pays ou À distance">
+        </div>
+        
+        <div class="form-group">
+            <label for="region">Région</label>
+            <select id="region" name="region">
+                <option value="global" {% if opportunity and opportunity.region == 'global' %}selected{% endif %}>Mondial</option>
+                <option value="africa" {% if opportunity and opportunity.region == 'africa' %}selected{% endif %}>Afrique</option>
+                <option value="europe" {% if opportunity and opportunity.region == 'europe' %}selected{% endif %}>Europe</option>
+                <option value="usa" {% if opportunity and opportunity.region == 'usa' %}selected{% endif %}>États-Unis</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="apply_url">URL de candidature</label>
+            <input type="url" id="apply_url" name="apply_url" value="{{ opportunity.apply_url if opportunity else '' }}" placeholder="https://...">
+        </div>
+        
+        <div class="form-group">
+            <label for="image_file">Télécharger une image</label>
+            <input type="file" id="image_file" name="image_file" accept="image/*">
+            {% if opportunity and opportunity.image_url %}
+            <p class="form-hint">Image actuelle : {{ opportunity.image_url }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="image_url">Ou URL de l'image (externe)</label>
+            <input type="text" id="image_url" name="image_url" value="{{ opportunity.image_url if opportunity else '' }}" placeholder="https://...">
+            <p class="form-hint">L'image téléchargée sera utilisée en priorité si fournie</p>
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="featured" value="1" {% if opportunity and opportunity.featured %}checked{% endif %}>
+                En vedette (afficher en premier)
+            </label>
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="verified" value="1" {% if opportunity and opportunity.verified %}checked{% endif %}>
+                Vérifié par Ubuntu Initiative
+            </label>
+        </div>
+        
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" name="published" value="1" {% if opportunity and opportunity.published %}checked{% endif %}>
+                Publier immédiatement
+            </label>
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <a href="{{ url_for('admin_opportunities') }}" class="btn btn-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">{{ 'Enregistrer' if opportunity else 'Créer' }}</button>
+    </div>
+</form>
+{% endblock %}

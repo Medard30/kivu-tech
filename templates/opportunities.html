@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('nav_opportunities') }} - Kivu Tech{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="page-header-with-animation">
+            <div>
+                <div class="page-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>{{ t('opportunities_badge') if t('opportunities_badge') != 'opportunities_badge' else 'Opportunités Vérifiées' }}</span>
+                </div>
+                <h1>{{ t('nav_opportunities') }}</h1>
+                <p>{{ t('opportunities_description') if t('opportunities_description') != 'opportunities_description' else 'Bourses, fellowships, programmes et plus pour les jeunes Africains' }}</p>
+            </div>
+            <div class="page-header-animation">
+                <lottie-player 
+                    src="{{ url_for('static', filename='images/opportunity-animation.json') }}"
+                    background="transparent"
+                    speed="0.8"
+                    loop
+                    autoplay>
+                </lottie-player>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="filters">
+            <div class="filters-row">
+                <div class="search-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <form method="GET" id="searchForm">
+                        <input type="text" name="search" value="{{ search }}" placeholder="{{ t('search_placeholder') }}" class="search-input" data-testid="input-search">
+                        <input type="hidden" name="category" value="{{ category }}">
+                        <input type="hidden" name="location" value="{{ location or '' }}">
+                    </form>
+                </div>
+                <div class="location-filter">
+                    <select name="location" id="locationFilter" class="location-select" data-testid="select-location" onchange="filterByLocation(this.value)">
+                        <option value="">{{ t('all_locations') if t('all_locations') != 'all_locations' else 'Tous les pays' }}</option>
+                        <option value="africa" {% if location == 'africa' %}selected{% endif %}>{{ t('africa') if t('africa') != 'africa' else 'Afrique' }}</option>
+                        <option value="global" {% if location == 'global' %}selected{% endif %}>{{ t('global') if t('global') != 'global' else 'Mondial' }}</option>
+                        <option value="europe" {% if location == 'europe' %}selected{% endif %}>{{ t('europe') if t('europe') != 'europe' else 'Europe' }}</option>
+                        <option value="usa" {% if location == 'usa' %}selected{% endif %}>{{ t('usa') if t('usa') != 'usa' else 'États-Unis' }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-buttons">
+                <a href="/opportunities" class="filter-btn {% if category == 'all' or not category %}active{% endif %}" data-testid="filter-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    {{ t('filter_all') }}
+                </a>
+                <a href="/opportunities?category=scholarship" class="filter-btn {% if category == 'scholarship' %}active{% endif %}" data-testid="filter-scholarship">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    {{ t('scholarship') }}
+                </a>
+                <a href="/opportunities?category=fellowship" class="filter-btn {% if category == 'fellowship' %}active{% endif %}" data-testid="filter-fellowship">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    {{ t('fellowship') }}
+                </a>
+                <a href="/opportunities?category=program" class="filter-btn {% if category == 'program' %}active{% endif %}" data-testid="filter-program">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    {{ t('program') }}
+                </a>
+                <a href="/opportunities?category=hackathon" class="filter-btn {% if category == 'hackathon' %}active{% endif %}" data-testid="filter-hackathon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    {{ t('hackathon') }}
+                </a>
+            </div>
+        </div>
+
+        {% if opportunities %}
+        <div class="grid grid-3">
+            {% for opp in opportunities %}
+            <div class="card opportunity-card" data-testid="card-opportunity-{{ opp.id }}">
+                <div class="card-media">
+                    {% if opp.image_url %}
+                    <img src="{{ opp.image_url }}" alt="{{ opp.title }}" loading="lazy" onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/opportunity-placeholder.svg') }}';">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/opportunity-placeholder.svg') }}" alt="{{ opp.title }}">
+                    {% endif %}
+                    <div class="card-media-overlay"></div>
+                    <span class="badge card-badge">{{ t(opp.category) }}</span>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">{{ opp.title }}</h3>
+                    <p class="card-description">{{ opp.description }}</p>
+                    <div class="card-meta" style="margin-top: 1rem;">
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            {{ format_deadline(opp.deadline) }}
+                        </span>
+                        <span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            {{ opp.location }}
+                        </span>
+                        {% if opp.verified %}
+                        <span class="verified-badge" title="{{ t('verified_badge') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            {{ t('verified_badge') }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ opp.apply_url }}" target="_blank" class="btn btn-primary" style="width: 100%;" data-testid="button-apply-{{ opp.id }}">
+                        {{ t('apply_now') }}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <h3>{{ t('no_opportunities') if t('no_opportunities') != 'no_opportunities' else 'Aucune opportunité trouvée' }}</h3>
+            <p>{{ t('no_opportunities_desc') if t('no_opportunities_desc') != 'no_opportunities_desc' else 'Essayez de modifier vos filtres ou revenez plus tard.' }}</p>
+            <a href="/opportunities" class="btn btn-primary">{{ t('view_all') }}</a>
+        </div>
+        {% endif %}
+        
+        <div class="suggest-opportunity-section" style="margin-top: 3rem; text-align: center; padding: 2rem; background: hsl(var(--card)); border-radius: var(--radius-lg); border: 1px solid hsl(var(--border) / 0.4);">
+            <h3 style="margin-bottom: 0.5rem;">{{ t('suggest_opportunity') }}</h3>
+            <p style="color: hsl(var(--muted-fg)); margin-bottom: 1rem;">Partagez une opportunité avec la communauté Kivu Tech</p>
+            <a href="mailto:{{ admin_email }}?subject=Nouvelle%20opportunité%20à%20partager&body=Bonjour,%0A%0AJe souhaite proposer l'opportunité suivante:%0A%0ATitre:%0ADescription:%0ALien:%0ADate limite:%0A%0AMerci!" class="btn btn-primary" data-testid="button-suggest-opportunity">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                {{ t('suggest_opportunity') }}
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
